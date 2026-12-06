@@ -54,13 +54,12 @@ Result solve(const wave::Config& config) {
 #pragma omp parallel num_threads(config.threads) \
     shared(previous, current, next, effective_threads, start, elapsed)
     {
-        // Allocate without value-initialization, then first-touch every layer
-        // with the same outer-i partition used by the stencil. This distributes
-        // pages across NUMA nodes instead of placing them all on the master CPU.
+        // Match the stencil's iteration range; fold in the two boundary slabs.
 #pragma omp for schedule(static)
-        for (std::size_t i = 0; i < side; ++i) {
-            const std::size_t slab_begin = i * stride_i;
-            const std::size_t slab_end = slab_begin + stride_i;
+        for (std::size_t i = 1; i < config.n; ++i) {
+            const std::size_t slab_begin = (i == 1 ? 0 : i) * stride_i;
+            const std::size_t slab_end =
+                (i + 1 == config.n ? side : i + 1) * stride_i;
 #pragma omp simd
             for (std::size_t p = slab_begin; p < slab_end; ++p) {
                 previous[p] = 0.0;
