@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -eo pipefail
+export PYTHONDONTWRITEBYTECODE=1
+source environment.sh
+export POLUS_CONDA_BASE=/polusfs/modules/anaconda/anaconda3-2023.03
+source source/scripts/polus/mpi_env.sh
+: "${SERIES:?}"
+: "${LSB_JOBID:?}"
+printf 'series=%s allocation=%s\n' "$SERIES" "$LSB_MCPU_HOSTS"
+lscpu -e
+[[ ! -x /usr/sbin/ppc64_cpu ]] || /usr/sbin/ppc64_cpu --smt
+awk '/^Cpus_allowed_list:|^Mems_allowed_list:/' /proc/self/status
+export MPI_HOSTFILE="${LSB_JOB_TMPDIR:-/tmp}/wave-handoff.$LSB_JOBID.hosts"
+awk '{ for(i=1;i<=NF;i+=2) print $i " slots=" $(i+1) " max_slots=" $(i+1) }' <<< "$LSB_MCPU_HOSTS" > "$MPI_HOSTFILE"
+if [[ $SERIES == gpu* ]]; then
+    printf 'CUDA_VISIBLE_DEVICES=%s\n' "${CUDA_VISIBLE_DEVICES:?}"
+    nvidia-smi --query-gpu=index,name,pci.bus_id,memory.used,memory.free,memory.total --format=csv
+    builds/gpu-memory > "gpu-memory.$LSB_JOBID.txt"
+    cat "gpu-memory.$LSB_JOBID.txt"
+    # Two padded layers, plus room for the halo buffers, reduction, and context.
+    awk -v n="${SERIES#gpu}" -v grid="$WAVE_N" '
+        BEGIN {planes = int((grid - 1 + n - 1) / n) + 2; needed = 16 * planes * (grid + 1)^2 + 64 * 1024^2}
+        NF != 3 || $2 < needed {exit 1}
+        END {if (NR != n) exit 1}
+    ' "gpu-memory.$LSB_JOBID.txt"
+    nvidia-smi --query-gpu=timestamp,pci.bus_id,memory.used --format=csv -lms 50 > "gpu-peak.$LSB_JOBID.csv" &
+    monitor=$!
+    trap 'kill "$monitor" 2>/dev/null || true' EXIT
+fi
+"$PYTHON" source/submission/polus_series.py "$SERIES" "$PWD"

@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+hostname -f
+lscpu
+test ! -x /usr/sbin/ppc64_cpu || /usr/sbin/ppc64_cpu --smt
+cat /sys/devices/system/cpu/online
+grep -E 'Cpus_allowed_list|Mems_allowed_list' /proc/self/status
+nvidia-smi --query-gpu=index,name,memory.total,pci.bus_id --format=csv

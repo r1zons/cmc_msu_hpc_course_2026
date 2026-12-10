@@ -1,0 +1,7 @@
+phase	layout	job	manifest
+standard	serial	52804	layouts/standard-serial.csv
+standard	r64-t1	52805	layouts/standard-r64-t1.csv
+standard	r32-t2	52806	layouts/standard-r32-t2.csv
+standard	r16-t4	52807	layouts/standard-r16-t4.csv
+standard	r8-t8	52808	layouts/standard-r8-t8.csv
+standard	r4-t16	52809	layouts/standard-r4-t16.csv

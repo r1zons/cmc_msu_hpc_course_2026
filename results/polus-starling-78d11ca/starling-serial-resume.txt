@@ -1,0 +1,3 @@
+DefaultTime=00:15:00
+MaxTime=00:15:00
+52816 PD (None) 12:00

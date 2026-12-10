@@ -1,0 +1,74 @@
+###############################################################
+#               Welcome to MSU Compute Cluster                #
+#        All connections are monitored and recorded           #
+#  Disconnect IMMEDIATELY if you are not an authorized user!  #
+###############################################################
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+/bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+REMOTE=/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+include/wave.hpp: OK
+include/wave_build.hpp: OK
+include/wave_cart.hpp: OK
+include/wave_cuda.cuh: OK
+include/wave_optimized.hpp: OK
+include/wave_timing.hpp: OK
+src/main.cpp: OK
+src/main_optimized.cpp: OK
+src/wave.cpp: OK
+src/wave_cuda.cu: OK
+src/wave_mpi.cpp: OK
+src/wave_mpi_cuda.cu: OK
+src/wave_optimized.cpp: OK
+Makefile: OK
+run.sh: OK
+powerpc64le-conda-linux-gnu-c++ (conda-forge gcc 13.4.0-20) 13.4.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/bin/powerpc64le-conda-linux-gnu-c++ -I/polusfs/soft/ompi4.0.2/include -pthread -Wl,-rpath -Wl,/polusfs/soft/ompi4.0.2/lib -Wl,--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi
+make: Entering directory `/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/source'
+mkdir -p /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/cpu
+/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/bin/powerpc64le-conda-linux-gnu-c++ -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp"' src/main.cpp src/wave.cpp  -fopenmp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/cpu/wave_solver
+/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/bin/powerpc64le-conda-linux-gnu-c++ -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp"' src/main_optimized.cpp src/wave_optimized.cpp src/wave.cpp  -fopenmp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/cpu/wave_solver_opt
+/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/bin/powerpc64le-conda-linux-gnu-c++ -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic"' src/main.cpp src/wave.cpp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/cpu/wave_solver_serial
+mpicxx -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic"' src/wave_mpi.cpp src/wave.cpp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/cpu/wave_solver_mpi_pure
+mpicxx -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp"' src/wave_mpi.cpp src/wave.cpp  -fopenmp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/cpu/wave_solver_mpi
+make: Leaving directory `/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/source'
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2019 NVIDIA Corporation
+Built on Thu_Oct_24_17:58:26_PDT_2019
+Cuda compilation tools, release 10.2, V10.2.89
+make: Entering directory '/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/source'
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -std=c++14 -Iinclude -O3 -arch=sm_60 -I/polusfs/soft/ompi4.0.2/include -Xcompiler=-pthread -DWAVE_BUILD_FLAGS='"/usr/local/cuda-10.2/bin/nvcc -ccbin mpicc -std=c++14 -Iinclude -O3 -arch=sm_60 -I/polusfs/soft/ompi4.0.2/include -Xcompiler=-pthread -Xcompiler=-pthread -Xlinker=-rpath -Xlinker=/polusfs/soft/ompi4.0.2/lib -Xlinker=--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi -lstdc++ -lm"' -c src/wave_mpi_cuda.cu -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/sm_60/wave_mpi_cuda.o
+/opt/rh/devtoolset-7/root/usr/bin/g++ -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -c src/wave.cpp -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/sm_60/wave_cuda_cpu.o
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -std=c++14 -Iinclude -O3 -arch=sm_60 -DWAVE_BUILD_FLAGS='"/usr/local/cuda-10.2/bin/nvcc -ccbin mpicc -std=c++14 -Iinclude -O3 -arch=sm_60 -lstdc++ -lm"' src/wave_cuda.cu /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/sm_60/wave_cuda_cpu.o -lstdc++ -lm -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/sm_60/wave_solver_cuda
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -arch=sm_60 /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/sm_60/wave_mpi_cuda.o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/sm_60/wave_cuda_cpu.o -Xcompiler=-pthread -Xlinker=-rpath -Xlinker=/polusfs/soft/ompi4.0.2/lib -Xlinker=--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi -lstdc++ -lm -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/builds/sm_60/wave_solver_mpi_cuda
+make: Leaving directory '/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-campaign.fO6Joh/source'
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+builds/cpu/wave_solver: OK
+builds/cpu/wave_solver_mpi: OK
+builds/cpu/wave_solver_mpi_pure: OK
+builds/cpu/wave_solver_opt: OK
+builds/cpu/wave_solver_serial: OK
+builds/sm_60/wave_solver_cuda: OK
+builds/sm_60/wave_solver_mpi_cuda: OK
+Job <1652921> is submitted to queue <short>.
+Job <1652922> is submitted to queue <short>.
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+builds/cpu/wave_solver: OK
+builds/cpu/wave_solver_mpi: OK
+builds/cpu/wave_solver_mpi_pure: OK
+builds/cpu/wave_solver_opt: OK
+builds/cpu/wave_solver_serial: OK
+builds/sm_60/wave_solver_cuda: OK
+builds/sm_60/wave_solver_mpi_cuda: OK
+Job <1652923> is submitted to queue <short>.
+Job <1652924> is submitted to queue <short>.
+Job <1652925> is submitted to queue <short>.
+Job <1652926> is submitted to queue <short>.
+Job <1652927> is submitted to queue <short>.
+Job <1652928> is submitted to queue <short>.
+Job <1652929> is submitted to queue <short>.
+Job <1652930> is submitted to queue <short>.

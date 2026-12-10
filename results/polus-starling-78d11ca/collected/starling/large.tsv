@@ -1,0 +1,6 @@
+phase	layout	job	manifest
+large	serial	52816	layouts/large-serial.csv
+large	r64-t1	52817	layouts/large-r64-t1.csv
+large	r32-t2	52818	layouts/large-r32-t2.csv
+large	r4-t16	52819	layouts/large-r4-t16.csv
+large	r16-t4	52820	layouts/large-r16-t4.csv
