@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -eo pipefail
+cd "$(dirname "$0")"
+source source/scripts/polus/config.sh
+source "$POLUS_CONDA_BASE/etc/profile.d/conda.sh"
+conda activate "$POLUS_CONDA_ENV"
+export LD_LIBRARY_PATH="$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+source source/scripts/polus/mpi_env.sh
+export LC_ALL=C OMPI_MCA_pml=ucx UCX_TLS=rc,self UCX_NET_DEVICES=mlx5_0:1
+unset UCX_LOG_LEVEL UCX_LOG_FILE OMPI_MCA_pml_base_verbose
+export OMP_NUM_THREADS=1
+test -n "$LSB_JOBID"
+mkdir "job.$LSB_JOBID"
+{
+    date -u +%FT%TZ
+    hostname
+    env | LC_ALL=C sort | sed -n -E '/^(LSB_(JOBID|MCPU_HOSTS|HOSTS|DJOB_NUMPROC|QUEUE)|UCX_(TLS|NET_DEVICES)|OMPI_MCA_pml)=/p'
+    bjobs -l "$LSB_JOBID"
+    bhosts -w
+} > "job.$LSB_JOBID/allocation.txt" 2>&1
+(cd bin && sha256sum -c ../binary.sha256)
+exec "$PYTHON" pilot.py

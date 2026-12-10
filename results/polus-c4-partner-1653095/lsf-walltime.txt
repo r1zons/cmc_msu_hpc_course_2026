@@ -1,0 +1,35 @@
+###############################################################
+#               Welcome to MSU Compute Cluster                # 
+#        All connections are monitored and recorded           #
+#  Disconnect IMMEDIATELY if you are not an authorized user!  #
+###############################################################
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+/bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+Parameters of job <1653095> are being changed
+                     ect <default>, Status <PEND>, Queue <short>, Command <bash
+                      /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/
+                     wave-c4-partner.NNI6l6/pilot.lsf>
+ PENDING REASONS:
+ Job slot limit reached: 3 hosts;
+
+ RUNLIMIT                
+ 12.0 min
+
+QUEUE: short
+  -- For short jobs that would not take much CPU time. Scheduled with higher priority.  This is the default queue.
+
+PARAMETERS/STATISTICS
+PRIO NICE STATUS          MAX JL/U JL/P JL/H NJOBS  PEND   RUN SSUSP USUSP  RSV PJOBS 
+ 35    0  Open:Active       -    -    -    -   532   472    60     0     0    0    10
+Interval for a host to accept two jobs is 0 seconds
+ RUNLIMIT                
+ 30.0 min
+
+SCHEDULING PARAMETERS
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+SCHEDULING POLICIES:  FAIRSHARE  EXCLUSIVE  NO_INTERACTIVE
+USER_SHARES:  [default, 1] 
+

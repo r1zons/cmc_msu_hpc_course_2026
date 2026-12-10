@@ -1,0 +1,53 @@
+n=512
+node_count=135005697
+lx=1
+ly=1
+lz=1
+physical_final_time=0.011276372445109879
+tau=0.00056381862225549399
+time_steps=20
+mpi_ranks=32
+process_grid=4x4x2
+openmp_threads=1
+mpi_thread_level=1
+mpi_library=Open MPI v4.0.2, package: Open MPI root@polus-ib.bmc.hpc.cs.msu.ru Distribution, ident: 4.0.2, repo rev: v4.0.2, Oct 07, 2019
+hosts=polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru
+solve_wall_seconds=0.49750955899999999
+max_absolute_error=4.4269017340781147e-09
+boundary_check=passed
+build_compiler=13.4.0
+build_flags=-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic
+timing_rank=26 full_run_seconds=1.5095309539999999 mpi_finalize_seconds=0.33908226000000002
+timing_rank=0 full_run_seconds=1.551507599 mpi_finalize_seconds=0.34722208799999998
+full_run_seconds=1.551507599
+mpi_finalize_seconds=0.34722208799999998
+timing_rank=18 full_run_seconds=1.6092230789999999 mpi_finalize_seconds=0.418525757
+timing_rank=19 full_run_seconds=1.606845463 mpi_finalize_seconds=0.41506869899999999
+timing_rank=20 full_run_seconds=1.6052916209999999 mpi_finalize_seconds=0.41890226000000003
+timing_rank=21 full_run_seconds=1.602676864 mpi_finalize_seconds=0.41913542599999998
+timing_rank=22 full_run_seconds=1.600368502 mpi_finalize_seconds=0.41578686500000001
+timing_rank=23 full_run_seconds=1.598077467 mpi_finalize_seconds=0.41601872499999998
+timing_rank=24 full_run_seconds=1.595496483 mpi_finalize_seconds=0.41563597000000002
+timing_rank=25 full_run_seconds=1.5930110980000001 mpi_finalize_seconds=0.41854586700000002
+timing_rank=27 full_run_seconds=1.587192983 mpi_finalize_seconds=0.42010326100000001
+timing_rank=31 full_run_seconds=1.57614948 mpi_finalize_seconds=0.418704994
+timing_rank=28 full_run_seconds=1.5832052219999999 mpi_finalize_seconds=0.41849334300000002
+timing_rank=30 full_run_seconds=1.5786760289999999 mpi_finalize_seconds=0.421711165
+timing_rank=16 full_run_seconds=1.6146964479999999 mpi_finalize_seconds=0.41620462000000003
+timing_rank=17 full_run_seconds=1.612564881 mpi_finalize_seconds=0.415657685
+timing_rank=15 full_run_seconds=1.5897641819999999 mpi_finalize_seconds=0.432417675
+timing_rank=4 full_run_seconds=1.62066891 mpi_finalize_seconds=0.42618909599999999
+timing_rank=5 full_run_seconds=1.618733339 mpi_finalize_seconds=0.42729682800000002
+timing_rank=6 full_run_seconds=1.616491653 mpi_finalize_seconds=0.42668667999999998
+timing_rank=7 full_run_seconds=1.6133929920000001 mpi_finalize_seconds=0.42659058300000002
+timing_rank=8 full_run_seconds=1.6105445629999999 mpi_finalize_seconds=0.42669790699999999
+timing_rank=9 full_run_seconds=1.6079535 mpi_finalize_seconds=0.42705391700000001
+timing_rank=11 full_run_seconds=1.601695694 mpi_finalize_seconds=0.43160867200000003
+timing_rank=12 full_run_seconds=1.5992581779999999 mpi_finalize_seconds=0.431570817
+timing_rank=13 full_run_seconds=1.595403804 mpi_finalize_seconds=0.43055613700000001
+timing_rank=14 full_run_seconds=1.593408347 mpi_finalize_seconds=0.43127777299999998
+timing_rank=1 full_run_seconds=1.6283067449999999 mpi_finalize_seconds=0.42662085599999999
+timing_rank=2 full_run_seconds=1.6262306689999999 mpi_finalize_seconds=0.42871873799999999
+timing_rank=3 full_run_seconds=1.623939008 mpi_finalize_seconds=0.42692345199999998
+timing_rank=29 full_run_seconds=1.5911820670000001 mpi_finalize_seconds=0.43057532300000001
+timing_rank=10 full_run_seconds=1.6538813960000001 mpi_finalize_seconds=0.481144605

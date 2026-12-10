@@ -1,0 +1,29 @@
+n=512
+node_count=135005697
+lx=1
+ly=1
+lz=1
+physical_final_time=0.011276372445109879
+tau=0.00056381862225549399
+time_steps=20
+mpi_ranks=8
+process_grid=2x2x2
+openmp_threads=4
+mpi_thread_level=1
+mpi_library=Open MPI v4.0.2, package: Open MPI root@polus-ib.bmc.hpc.cs.msu.ru Distribution, ident: 4.0.2, repo rev: v4.0.2, Oct 07, 2019
+hosts=polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c3-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru,polus-c2-ib.bmc.hpc.cs.msu.ru
+solve_wall_seconds=0.55267741699999995
+max_absolute_error=4.4269017340781147e-09
+boundary_check=passed
+build_compiler=13.4.0
+build_flags=-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp
+timing_rank=1 full_run_seconds=1.424740034 mpi_finalize_seconds=0.32280492900000002
+timing_rank=4 full_run_seconds=1.422927456 mpi_finalize_seconds=0.325149733
+timing_rank=7 full_run_seconds=1.417003799 mpi_finalize_seconds=0.31837555099999998
+timing_rank=6 full_run_seconds=1.468914174 mpi_finalize_seconds=0.36655319400000003
+timing_rank=3 full_run_seconds=1.4794843689999999 mpi_finalize_seconds=0.383397565
+timing_rank=2 full_run_seconds=1.481977356 mpi_finalize_seconds=0.382022896
+timing_rank=0 full_run_seconds=1.5465175950000001 mpi_finalize_seconds=0.43604549999999997
+full_run_seconds=1.5465175950000001
+mpi_finalize_seconds=0.43604549999999997
+timing_rank=5 full_run_seconds=1.5411094700000001 mpi_finalize_seconds=0.43966570399999999

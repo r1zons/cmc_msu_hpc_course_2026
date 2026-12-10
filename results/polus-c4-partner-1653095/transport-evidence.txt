@@ -1,0 +1,20 @@
+A PML UCX selected: {'polus-c2-ib': 16, 'polus-c4-ib': 16}
+FABRIC polus-c2-ib InfiniBand
+FABRIC polus-c4-ib InfiniBand
+n=512
+time_steps=2
+process_grid=4x4x2
+halo_check=passed
+discrete_max_error=9.0188188268421719e-16
+mpirun -np 32 --nooversubscribe --hostfile /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/job.1653095/A.hosts --rankfile /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/job.1653095/A.rankfile --bind-to core --mca pml ucx -x UCX_TLS -x UCX_NET_DEVICES --mca pml_base_verbose 30 -x UCX_LOG_LEVEL=info /polusfs/modules/anaconda/anaconda3-2023.03/bin/python3 /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/rank.py polus-c2-ib transport /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/bin/wave_solver_mpi_pure --n 512 --steps 2 --time 0.001127637244510988 --lx 1 --ly 1 --lz 1 --threads 1 --dims 4x4x2 --verify
+OpenFabrics warning: True
+B PML UCX selected: {'polus-c4-ib': 16, 'polus-c3-ib': 16}
+FABRIC polus-c4-ib InfiniBand
+FABRIC polus-c3-ib InfiniBand
+n=512
+time_steps=2
+process_grid=4x4x2
+halo_check=passed
+discrete_max_error=9.0188188268421719e-16
+mpirun -np 32 --nooversubscribe --hostfile /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/job.1653095/B.hosts --rankfile /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/job.1653095/B.rankfile --bind-to core --mca pml ucx -x UCX_TLS -x UCX_NET_DEVICES --mca pml_base_verbose 30 -x UCX_LOG_LEVEL=info /polusfs/modules/anaconda/anaconda3-2023.03/bin/python3 /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/rank.py polus-c3-ib transport /polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c4-partner.NNI6l6/bin/wave_solver_mpi_pure --n 512 --steps 2 --time 0.001127637244510988 --lx 1 --ly 1 --lz 1 --threads 1 --dims 4x4x2 --verify
+OpenFabrics warning: True

@@ -1,0 +1,48 @@
+[polus-c3-ib.bmc.hpc.cs.msu.ru:51518] MCW rank 0 bound to socket 0[core 0[hwt 0-3]], socket 0[core 1[hwt 0-3]], socket 0[core 2[hwt 0-3]], socket 0[core 3[hwt 0-3]]: [BBBB/BBBB/BBBB/BBBB/..../..../..../..../..../....][..../..../..../..../..../..../..../..../..../....]
+[polus-c3-ib.bmc.hpc.cs.msu.ru:51518] MCW rank 1 bound to socket 0[core 4[hwt 0-3]], socket 0[core 5[hwt 0-3]], socket 0[core 6[hwt 0-3]], socket 0[core 7[hwt 0-3]]: [..../..../..../..../BBBB/BBBB/BBBB/BBBB/..../....][..../..../..../..../..../..../..../..../..../....]
+[polus-c3-ib.bmc.hpc.cs.msu.ru:51518] MCW rank 2 bound to socket 0[core 8[hwt 0-3]], socket 0[core 9[hwt 0-3]], socket 1[core 10[hwt 0-3]], socket 1[core 11[hwt 0-3]]: [..../..../..../..../..../..../..../..../BBBB/BBBB][BBBB/BBBB/..../..../..../..../..../..../..../....]
+[polus-c3-ib.bmc.hpc.cs.msu.ru:51518] MCW rank 3 bound to socket 1[core 12[hwt 0-3]], socket 1[core 13[hwt 0-3]], socket 1[core 14[hwt 0-3]], socket 1[core 15[hwt 0-3]]: [..../..../..../..../..../..../..../..../..../....][..../..../BBBB/BBBB/BBBB/BBBB/..../..../..../....]
+[polus-c2-ib.bmc.hpc.cs.msu.ru:40008] MCW rank 4 bound to socket 0[core 0[hwt 0-7]], socket 0[core 1[hwt 0-7]], socket 0[core 2[hwt 0-7]], socket 0[core 3[hwt 0-7]]: [BBBBBBBB/BBBBBBBB/BBBBBBBB/BBBBBBBB/......../......../......../......../......../........][......../......../......../......../......../......../......../......../......../........]
+[polus-c2-ib.bmc.hpc.cs.msu.ru:40008] MCW rank 5 bound to socket 0[core 4[hwt 0-7]], socket 0[core 5[hwt 0-7]], socket 0[core 6[hwt 0-7]], socket 0[core 7[hwt 0-7]]: [......../......../......../......../BBBBBBBB/BBBBBBBB/BBBBBBBB/BBBBBBBB/......../........][......../......../......../......../......../......../......../......../......../........]
+[polus-c2-ib.bmc.hpc.cs.msu.ru:40008] MCW rank 6 bound to socket 0[core 8[hwt 0-7]], socket 0[core 9[hwt 0-7]], socket 1[core 10[hwt 0-7]], socket 1[core 11[hwt 0-7]]: [......../......../......../......../......../......../......../......../BBBBBBBB/BBBBBBBB][BBBBBBBB/BBBBBBBB/......../......../......../......../......../......../......../........]
+[polus-c2-ib.bmc.hpc.cs.msu.ru:40008] MCW rank 7 bound to socket 1[core 12[hwt 0-7]], socket 1[core 13[hwt 0-7]], socket 1[core 14[hwt 0-7]], socket 1[core 15[hwt 0-7]]: [......../......../......../......../......../......../......../......../......../........][......../......../BBBBBBBB/BBBBBBBB/BBBBBBBB/BBBBBBBB/......../......../......../........]
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   polus-c3-ib
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+wave-worker 51525 0 64-67
+wave-worker 51525 1 72-75
+wave-worker 51525 2 80-83
+wave-worker 51523 0 0-3
+wave-worker 51523 1 8-11
+wave-worker 51523 2 16-19
+wave-worker 51523 3 24-27
+wave-worker 51524 0 32-35
+wave-worker 51524 1 40-43
+wave-worker 51524 2 48-51
+wave-worker 51524 3 56-59
+wave-worker 51526 0 96-99
+wave-worker 51526 1 104-107
+wave-worker 51526 2 112-115
+wave-worker 51526 3 120-123
+wave-worker 51525 3 88-91
+wave-worker 40013 0 64-71
+wave-worker 40013 1 72-79
+wave-worker 40013 2 80-87
+wave-worker 40013 3 88-95
+wave-worker 40011 0 0-7
+wave-worker 40011 1 8-15
+wave-worker 40011 2 16-23
+wave-worker 40011 3 24-31
+wave-worker 40012 0 32-39
+wave-worker 40012 1 40-47
+wave-worker 40012 2 48-55
+wave-worker 40012 3 56-63
+wave-worker 40014 0 96-103
+wave-worker 40014 1 104-111
+wave-worker 40014 2 112-119
+wave-worker 40014 3 120-127
+[polus-c3-ib.bmc.hpc.cs.msu.ru:51518] 7 more processes have sent help message help-mpi-btl-openib.txt / error in device init
+[polus-c3-ib.bmc.hpc.cs.msu.ru:51518] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages

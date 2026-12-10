@@ -1,0 +1,99 @@
+
+Job <1653095>, Job Name <c4-mpi-partner>, User <edu-cmc-skmodel26-623-05>, Proj
+                     ect <default>, Status <DONE>, Queue <short>, Command <bash
+                      /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/
+                     wave-c4-partner.NNI6l6/pilot.lsf>, Share group charged </e
+                     du-cmc-skmodel26-623-05>
+Thu Dec 10 14:22:07: Submitted from host <polus-ib.bmc.hpc.cs.msu.ru>, CWD <$HO
+                     ME/wave-c4-partner.NNI6l6>, Output File (overwrite) </home
+                     _edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-c
+                     4-partner.NNI6l6/lsf.1653095.out>, Error File (overwrite) 
+                     </home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/
+                     wave-c4-partner.NNI6l6/lsf.1653095.err>, Exclusive Executi
+                     on, 48 Task(s), Requested Resources <span[ptile=16]>, Spec
+                     ified Hosts <polus-c4-ib.bmc.hpc.cs.msu.ru>, <polus-c2-ib.
+                     bmc.hpc.cs.msu.ru>, <polus-c3-ib.bmc.hpc.cs.msu.ru>;
+Thu Dec 10 14:35:18: Started 48 Task(s) on Host(s) <polus-c2-ib.bmc.hpc.cs.msu.
+                     ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.c
+                     s.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc
+                     .hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-
+                     ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <pol
+                     us-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru
+                     > <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.
+                     msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.h
+                     pc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib
+                     .bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus
+                     -c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> 
+                     <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.ms
+                     u.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc
+                     .cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.b
+                     mc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c
+                     3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <p
+                     olus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.
+                     ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.c
+                     s.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc
+                     .hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-
+                     ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <pol
+                     us-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru
+                     > <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.
+                     msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.h
+                     pc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib
+                     .bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus
+                     -c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru>,
+                      Allocated 60 Slot(s) on Host(s) <polus-c2-ib.bmc.hpc.cs.m
+                     su.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hp
+                     c.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.
+                     bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-
+                     c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <
+                     polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu
+                     .ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.
+                     cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bm
+                     c.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2
+                     -ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.ru> <po
+                     lus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c2-ib.bmc.hpc.cs.msu.r
+                     u> <polus-c2-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs
+                     .msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.
+                     hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-i
+                     b.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polu
+                     s-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru>
+                     <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.ms
+                     u.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc
+                     .cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.b
+                     mc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c
+                     3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <p
+                     olus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c3-ib.bmc.hpc.cs.msu.
+                     ru> <polus-c3-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.c
+                     s.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc
+                     .hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-
+                     ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <pol
+                     us-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru
+                     > <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.
+                     msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.h
+                     pc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib
+                     .bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus
+                     -c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> 
+                     <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.ms
+                     u.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru>, Execution Home </ho
+                     me_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05>, Ex
+                     ecution CWD </home_edu/edu-cmc-skmodel26-623/edu-cmc-skmod
+                     el26-623-05/wave-c4-partner.NNI6l6>;
+Thu Dec 10 14:35:48: Done successfully. The CPU time used is 556.5 seconds.
+                     HOST: polus-c4-ib; CPU_TIME: 277 seconds
+                     HOST: polus-c3-ib; CPU_TIME: 141 seconds
+                     HOST: polus-c2-ib.bmc.hpc.cs.msu.ru; CPU_TIME: 135 seconds
+
+ RUNLIMIT                
+ 5.0 min
+
+ MEMORY USAGE:
+ MAX MEM: 25 Mbytes;  AVG MEM: 21 Mbytes
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] span[ptile=16]
+ Effective: select[type == any] order[r15s:pg] span[ptile=16] 
+
