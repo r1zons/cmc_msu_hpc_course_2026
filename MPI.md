@@ -1,108 +1,323 @@
-# Distributed wave solver: MPI and MPI+OpenMP
+# MPI and hybrid MPI+OpenMP wave solver
 
-Both modes use `build/wave_solver_mpi` and share the same update loop.
-`./run.sh mpi` sets one compute thread per rank; `./run.sh hybrid` defaults to
-four. `make` and the two V1 executables remain separate.
+The distributed executable is `build/wave_solver_mpi`; `make` and the V1
+OpenMP executables remain independent. Both MPI modes use a 3D Cartesian block
+decomposition of the interior nodes and six face halo exchanges. Local blocks
+may have uneven extents. The last array axis is contiguous. Nonblocking face
+transfers use committed subarray datatypes. Each step exchanges halos, updates
+the stencil, then rotates the three layer pointers. MPI calls stay outside
+OpenMP regions under `MPI_THREAD_FUNNELED`; updates use static plane work
+sharing and SIMD along rows. The global elapsed time includes exchanges and
+updates, with the maximum rank time reported. Numerical source files and this
+communication architecture are unchanged by the benchmark infrastructure.
 
-## Decomposition and exchange
+`make mpi-pure` собирает `build/wave_solver_mpi_pure` без OpenMP.
+`make hybrid` и прежняя цель `make mpi` собирают `build/wave_solver_mpi`
+с OpenMP. `run.sh` и существующие задания LSF по умолчанию запускают второй
+файл в обоих режимах. Для запуска отдельной чистой MPI-сборки из выделения
+ПОЛЮСа укажите путь явно.
 
-The global interior is `1..N-1` on each axis. With `P` partitions along an
-axis and Cartesian coordinate `c`, let `q=(N-1)/P` and `r=(N-1)%P`.
-The local length is `q + (c < r)`, the offset is `c*q + min(c,r)`, and
-local index `i=1..length` maps to global index `offset+i`. Each rank has
-three arrays of shape `(nx+2,ny+2,nz+2)`, with the last axis contiguous.
+```sh
+make mpi-pure hybrid
+./run.sh mpi --ranks 2 \
+  --n 8 --lx 1 --ly 1.3 --lz 2 --steps 5 --time 0.05 --dims 2x1x1 --verify
+```
 
-Open MPI chooses a balanced nonperiodic grid via `MPI_Dims_create`; an
-explicit `--dims 1x2x4` is also supported. The six neighbors come from
-`MPI_Cart_shift`. Committed subarray datatypes select faces without their
-edges/corners. Every step posts receives, posts sends, waits, computes, then
-rotates pointers. A send tags its own outgoing face; its peer receives with
-the opposite face tag. Exterior halos remain zero on all three layers.
+При `--verify` проверяются обмен маркерами через halo, физические границы,
+дискретное решение на последнем слое и максимальная ошибка относительно
+аналитического решения на каждом шаге. В `step_verification_seconds`
+записывается максимальная по рангам сумма длительностей пошаговых проверок
+с их редукциями. `solve_wall_seconds` берёт максимум времени решения
+по рангам после вычета этой работы на каждом ранге.
 
-MPI calls run outside OpenMP regions on the thread that called
-`MPI_Init_thread(MPI_THREAD_FUNNELED)`. Updates use static work sharing over
-planes and SIMD along rows. Each rank first-touches its three arrays in parallel.
-Timing starts after an MPI barrier, includes exchanges and updates (including
-the special first step), and is reduced with MAX. Initialization and error
-checks are outside the timer. The optional verification mode tests all face
-values using a global-index pattern and checks every interior point against
-the discrete sine mode. The default report compares with the analytical mode.
+The launcher interface remains:
 
-## Build and verify on Polus
-
-From the project root on Polus:
-
-```bash
+```sh
 source setup.sh mpi
-./run.sh hybrid --ranks 4 --n 128 --length pi --dry-run
-bash scripts/polus/mpi_benchmark.sh --plan
+./run.sh mpi --ranks 4 --n 128 --length pi --steps 20 --cfl 0.5 --dims 2x2x1 --dry-run
+./run.sh hybrid --ranks 2 --threads 4 --n 128 --length 1 --steps 20 --cfl 0.5 --dry-run
 ```
 
-The MPI module defaults to OpenMPI/4.0.2. Its wrapper compiles against the
-system MPI C API using GCC from `wave-cpp17` (`OMPI_CXX`). Configure
-`POLUS_MPI_MODULE` if needed. Do not run numerical tests on the login node.
+`run.sh` also accepts `MPIEXEC`, `MPI_SOLVER`, `MPI_HOSTFILE`, `MPI_MAP_BY`,
+`OMP_PLACES` and `OMP_PROC_BIND` from the environment. It validates positive
+rank/thread counts, rejects more than one thread for pure MPI, prints the full
+launcher command for `--dry-run`, and checks rank-thread slots against an LSF
+allocation when inside a job. Cluster settings stay in `scripts/polus/`.
 
-Freeze binaries for a new validation/benchmark directory after setup succeeds:
+## Frozen campaign protocol
 
-```bash
-campaign="$(pwd -P)/results/polus/mpi/$(date -u +%Y%m%dT%H%M%SZ)"
-mkdir -p "$(dirname "$campaign")"
-mkdir "$campaign" && mkdir "$campaign/bin" "$campaign/logs"
-flags='-O3 -Wall -Wextra -Wpedantic -mcpu=power8 -mtune=power8'
-make BUILD_DIR="$campaign/bin" mpi optimized CXX="$OMPI_CXX" CXXFLAGS="$flags" \
-  > "$campaign/bin/mpi-build.txt" 2>&1
-cat "$campaign/bin/mpi-build.txt"  # Continue only if make succeeded.
-{
-  "$OMPI_CXX" --version | head -1
-  "$MPICXX" --showme
-  "$MPIEXEC" --version | head -1
-  sha256sum "$campaign/bin/wave_solver_mpi" "$campaign/bin/wave_solver_opt"
-} >> "$campaign/bin/mpi-build.txt"
-export WAVE_MPI_ROOT="$(pwd -P)" WAVE_MPI_BIN_DIR="$campaign/bin" WAVE_MPI_TEST=1
-bsub -q short -W 00:10 -x -m "$POLUS_FULL_V1_HOST" -n 16 -R 'span[hosts=1]' \
-  -J wave_mpi_verify -o "$campaign/verify.%J.out" -e "$campaign/verify.%J.err" \
-  < scripts/polus/mpi_job.lsf
+The campaign contains 54 configurations with 10 independently ordered rounds:
+
+| Mode | N | L | Ranks | Threads per rank | Rows |
+|---|---|---|---|---:|---:|
+| MPI | 128, 256, 512 | 1, pi | 1, 4, 8, 16, 32 | 1 | 300 |
+| Hybrid | 128, 256, 512 | 1, pi | 1, 2, 4, 8 | 4 | 240 |
+
+Each row runs 20 steps at CFL fraction 0.5. Here `N` is the number of
+intervals on each axis. For the cubic domain the physical final time is
+`T = 20 * 0.5 / sqrt(3 * (N/L)^2)`. This gives the same mathematical problem
+for every rank/thread layout. The recorded balanced Cartesian grids are
+`1x1x1`, `2x1x1`, `2x2x1`, `2x2x2`, `4x2x2`, and `4x4x2` for 1, 2, 4, 8,
+16, and 32 ranks respectively. Axis permutations are accepted by the analyzer.
+
+The rank/thread layouts request one node up to 16 slots and two nodes above
+16 slots. The two-node rows request 16 slots per node. The job checks the real
+LSF allocation before launch; the expected node count is a manifest value,
+not an assumption that a specific host remains available. The configured
+16-slot value comes from the earlier Polus verification. Confirm it and the
+queue's current limits before preparing a campaign. `config.sh` and
+`PROTOCOL['slots_per_node']` must agree; submission checks the actual
+allocation and stops if it differs.
+
+## Prepare and freeze
+
+Create a new destination for every campaign. Preparation refuses an existing
+directory and never calls LSF:
+
+```sh
+campaign="results/polus/mpi-campaigns/$(date -u +%Y%m%dT%H%M%SZ)"
+python3 scripts/mpi_campaign.py prepare "$campaign" --seed 20261114
 ```
 
-Check the LSF result and the `PASS` lines; any failing test stops the suite.
-The job uses a hostfile built from LSF slot counts, disables oversubscription,
-binds to cores and records rank bindings and hostnames. Benchmarks use 20
-steps and CFL fraction 0.5, with `T=20*0.5/sqrt(sum((N/Laxis)^2))`.
+The seed determines the order of configurations in each round. IDs are unique
+and encode the configuration and repetition, so order changes do not change an
+ID. The 540-row
+`manifest.csv` is authoritative. Its columns identify mode, N, L, steps,
+physical time, CFL, ranks, threads, Cartesian dimensions, repetition, expected
+nodes, slots and hosts. `submissions.csv` tracks each ID as it moves through
+submission. `jobs/`, `logs/`, `measurements/`, `analysis/`, and `bin/` are
+created empty (except a brief `jobs/README.txt`).
 
-After verification, select and submit individual measurements explicitly:
+On the Polus build host, initialize and build with the configured toolchain:
 
-```bash
-bash scripts/polus/mpi_benchmark.sh --submit-one "$campaign" mpi 512 1 1 1
-bash scripts/polus/mpi_benchmark.sh --submit-one "$campaign" hybrid 512 pi 4 1
-"$PYTHON" scripts/analyze_mpi.py "$campaign" > "$campaign/summary.csv"
+```sh
+export CXXFLAGS='-O3 -Wall -Wextra -Wpedantic -mcpu=power8 -mtune=power8'
+source setup.sh mpi
 ```
 
-The last argument of the submit command is the repetition number. Repeat
-with different positive numbers; keep all logs and use the same frozen
-binaries. The summary uses the median of completed repetitions and groups by
-problem and execution mode. MPI speedup uses one rank with one thread;
-hybrid speedup uses one rank with four threads. Missing one-rank baselines
-produce a blank speedup. Smoke timings are not scaling measurements.
+Then freeze the built binaries and provenance into the chosen campaign. This
+refuses to overwrite a non-empty `bin/` and copies the pure MPI and hybrid
+solvers and the optimized V1 reference. It records checksums and the build options embedded in
+each binary, and the MPI wrapper and launcher versions on the freeze host:
 
-The 32-rank MPI and 8-rank × 4-thread hybrid rows require two nodes. After
-verifying the two-node configuration, opt in explicitly per submission:
-
-```bash
-MPI_ALLOW_TWO_NODES=1 bash scripts/polus/mpi_benchmark.sh --submit-one "$campaign" mpi 512 1 32 1
+```sh
+bash scripts/freeze_mpi_campaign.sh "$campaign"
+cat "$campaign/bin/build-and-runtime.txt"
 ```
 
-The job requests `span[ptile=16]` without a host restriction, checks the two
-16-slot allocations, and maps half the ranks to each host with
-`ppr:<ranks/2>:node:PE=<threads>`. For the two-node correctness suite, use
-`WAVE_MPI_TEST=multinode`, `-n 32 -R 'span[ptile=16]'` and remove `-m`
-from the validation command above. For an end-user scaling comparison,
-record the change in host topology and verify that the interconnect chosen
-by Open MPI is appropriate. Do not infer InfiniBand use from the host names.
+The script freezes existing build outputs; it does not claim a build occurred
+if any executable is missing. Keep the campaign directory and binaries
+unchanged after the first submission.
 
-See [MPI_VERIFICATION.md](MPI_VERIFICATION.md) for the initial Polus results.
+## Inspect and submit deliberately
 
-On another cluster build with `make mpi MPICXX=/path/to/mpicxx`. Use its
-scheduler allocation and launcher; `run.sh` targets Open MPI and accepts
-`MPIEXEC`, `MPI_SOLVER`, `MPI_HOSTFILE`, `MPI_MAP_BY`, `OMP_PLACES` and `OMP_PROC_BIND`.
-For another MPI launcher use `wave_solver_mpi` directly with its equivalent
-rank and core mapping options. No cluster paths are in the numerical code.
+Inspect the entire plan without submitting:
+
+```sh
+python3 scripts/mpi_campaign_submit.py "$campaign" --plan
+```
+
+For example, inspect the first round, then submit a small selection with both
+job-count and slot-count caps. This command performs the submissions, so run it
+only as the separately authorized POLUS execution step:
+
+```sh
+POLUS_SUBMISSION_HOST=1 python3 scripts/mpi_campaign_submit.py "$campaign" --submit-batch \
+  --repetition 1 --ids mpi-n128-l1-r1-t1-rep01,mpi-n128-l1-r4-t1-rep01,mpi-n128-l1-r8-t1-rep01,mpi-n128-l1-r16-t1-rep01 \
+  --max-jobs 4 --max-slots 32
+```
+
+One explicit measurement can be submitted with `--submit-one ID --max-jobs 1
+--max-slots SLOTS`. A local preview of that same action adds `--dry-run`; it
+prints the `bsub` arguments and generated per-job script without invoking
+`bsub`. The submission helper requires an explicit submit action, refuses
+selections over either cap, records a `submitting` state before calling LSF,
+and blocks possible duplicate submissions. Each LSF job uses `-x`, requests
+the slots in the manifest, uses a single host up to 16 slots, or
+`span[ptile=16]` for 32 slots. It does not pin a multi-node job to a named host.
+At runtime it checks the actual host/slot allocation and rejects unexpected
+layouts or oversubscription before running the solver.
+
+If submission stops around the `bsub` response, leave the row blocked and
+reconcile first. Check `bjobs` and `bhist` for that measurement ID. Then record
+the observed outcome explicitly:
+
+```sh
+python3 scripts/mpi_campaign_submit.py "$campaign" --resolve mpi-n128-l1-r1-t1-rep01 \
+  --outcome submitted --job-id JOB_ID
+# or, only after confirming there is no corresponding job:
+python3 scripts/mpi_campaign_submit.py "$campaign" --resolve mpi-n128-l1-r1-t1-rep01 --outcome not-found
+```
+
+If a submitted job ended unsuccessfully, use `not-found` only after confirming
+the job is finished and there is no valid measurement row. Only a confirmed
+`not-found` state can be submitted again. Preserve LSF stdout/stderr logs and
+the per-measurement raw solver stdout. The result row
+records actual solver parameters, job ID, queue, allocated hosts/slots,
+hostname, timestamps, MPI library, runtime environment, and timing/error.
+
+## Analyze results
+
+Run the analyzer at any point, including after an interrupted campaign:
+
+```sh
+python3 scripts/analyze_mpi.py "$campaign"
+cat "$campaign/analysis/validation.txt"
+cat "$campaign/analysis/summary.csv"
+```
+
+It compares each recorded measurement with the manifest and reports missing,
+failed, malformed, duplicate, unexpected, parameter-mismatched, and
+numerically incorrect rows. The report labels partial campaigns incomplete.
+Statistics use only valid rows and include min, max, mean, median, sample
+standard deviation, coefficient of variation, valid repetition count,
+speedup, and efficiency. MPI baselines use 1 rank × 1 thread; hybrid baselines
+use 1 rank × 4 threads. Speedup is the ratio of matching baseline and result
+median times. Missing baselines leave speedup/efficiency blank. The summary
+keeps expected node count in each group so single-node and two-node data are
+distinguishable. Hybrid efficiency is relative to the one-rank, four-thread
+hybrid baseline; it is not efficiency relative to a single CPU core.
+
+## Local validation and Polus follow-up
+
+Infrastructure tests use synthetic rows only; they do not represent measured
+performance. Run them with:
+
+```sh
+python3 tests/test_mpi_campaign.py
+bash -n run.sh
+bash -n scripts/freeze_mpi_campaign.sh
+bash -n scripts/polus/mpi_campaign_job.lsf
+python3 -m py_compile scripts/mpi_campaign.py scripts/mpi_campaign_submit.py \
+  scripts/mpi_campaign_record.py scripts/analyze_mpi.py
+git diff --check
+```
+
+The available local checks validate protocol generation, deterministic order,
+statistics, validation failures, non-overwrite behavior and submission dry
+runs. MPI compilation, LSF allocation behavior, host placement and all real
+performance data require a later Polus phase. Do not treat synthetic records
+as experimental evidence. Prior Polus verification and its measured examples
+remain in [MPI_VERIFICATION.md](MPI_VERIFICATION.md); those are earlier
+single-run results, not this 540-measurement campaign.
+
+For another cluster, keep the campaign manifest and analyzer, then adapt the
+LSF template, queue/time limits, slot topology and environment initialization
+in `scripts/polus/`. Keep the same solver parameters and record actual
+allocation metadata. This repository does not provide a non-LSF scheduler
+submission implementation.
+
+## Polus verification, 2026-11-14
+
+An isolated checkout at `~/wave-infra-verify.KQHZrlgb` was built with GCC
+13.4.0, Open MPI 4.0.2 and POWER8 flags. The frozen MPI and optimized V1
+binaries have SHA-256 hashes `444b3f1bb5134a516942907482d888ee9005e5e9113d74e5f2c655042768433d`
+and `033355d634a5a4ea31e8dd5603aa1c647bd0e25dea7043a072ec471222c544b2`, respectively.
+`short` was open with a 30-minute limit. Job 1618669 passed 15 single-node
+correctness cases; job 1618665 passed both two-node cases using 16 slots each
+on c2 and c3. The OpenFabrics `mlx5_0` initialization warning occurred;
+the actual inter-node transport requires a separate diagnostic result. The
+diagnostic job 1618675 remained pending for an exclusive two-node allocation
+and was cancelled; it did not execute.
+
+Measurement jobs 1618666–1618668 failed while converting output because the
+job selected an old system Python; job 1618670 succeeded after selecting the
+configured Python. Its partial campaign had one valid row out of 540. The
+failed jobs' raw output is retained in the isolated campaign. Correctness job
+1618664 initially failed because it expected the old build metadata filename.
+Both causes have been fixed locally. The four-measurement allowance was
+exhausted, so a successful multi-rank and hybrid end-to-end campaign record,
+and speedup from real campaign records, remain unverified. Do not launch the
+full campaign until those checks and the transport diagnosis are complete.
+
+## Follow-up preflight on Polus
+
+An independent checkout at `~/wave-preflight.rTNQRzTu` rebuilt binaries with
+the same hashes recorded above. Jobs 1618676–1618679 completed the four
+N=128, L=1 MPI and hybrid campaign measurements. All four records passed
+manifest and numerical checks. The analyzer reported `valid=4` and an
+incomplete 540-row campaign; the 536 other measurements were missing. The
+single-sample MPI and hybrid speedups were 3.9071 and 3.2846 respectively;
+these are smoke checks, not scaling results.
+
+Diagnostic job 1618680 ran two ranks on c2 and c3. Its verbose log shows that
+Open MPI's `openib` and `uct` BTLs failed initialization, while the `tcp` BTL
+initialized. The run completed and `mlx5_0` again raised the OpenFabrics
+warning. This is evidence consistent with TCP fallback, but the log does not
+establish the selected PML, actual data path or network interface. The cause of
+device initialization failure and any use of RDMA remain unresolved. TCP
+results should not be presented as directly comparable to measurements on a
+verified RDMA transport. Resolve the transport before interpreting two-node
+performance or launching the full campaign.
+
+The follow-up also moved every LSF-side Python invocation to the configured
+interpreter and excluded duplicate measurement IDs from valid statistics.
+The four real records were reanalyzed successfully after the latter change;
+synthetic local tests cover duplicate rejection.
+
+## Inter-node transport diagnosis
+
+Result: **UNRESOLVED**. Jobs 1618693 and 1618694 used exclusive allocations
+of 16 slots each on c2 and c3 in `short`, with a five-minute limit.
+Both collected node inventory but exited before the payload test: the first
+hit an empty Bash array under `nounset`, and the second found no `strace`
+in the compute job's PATH. The login node's `strace` is not evidence of
+compute-node availability. No diagnostic jobs remained pending.
+
+Both compute ranks could query `mlx5_0` via `ibv_devinfo`. Firmware was
+12.17.2020, with InfiniBand port state `PORT_ACTIVE` and physical state
+`LINK_UP`. UCX 1.3.0 and the verbs and mlx5 libraries were present.
+The Open MPI 4.0.2 UCX PML plugin resolved its UCX libraries. This rules
+out a missing device or inactive port in these allocations but does not
+explain why the earlier job's OpenIB initialization failed.
+
+Logs and submitted scripts are under `~/wave-transport.ceW10JEL` and its
+`second/` subdirectory. In a future authorized two-node allocation, source
+the same Polus MPI environment and use the allocation's hostfile. Run the
+small exchange with `--mca pml_base_verbose 100 --mca bml_base_verbose 100
+--mca btl_base_verbose 100` first. Repeat with `--mca pml ob1 --mca btl
+self,vader,tcp` as a control. Keep tracers optional and collect per-peer
+transport evidence or payload socket/counter evidence on the compute nodes.
+Use the same workload for both, with two ranks mapped by
+`--map-by ppr:1:node:PE=1 --bind-to core --nooversubscribe` and solver flags
+`--n 128 --lx 1 --ly 1 --lz 1 --steps 3 --cfl 0.5 --dims 2x1x1 --threads 1`.
+Before adopting either configuration for the full campaign, identify the
+payload path and record the exact transport settings in the cluster launcher.
+
+## Two-node UCX pilot
+
+Job 1618707 selected UCX by default on both ranks and passed the solver
+boundary check. Its explicit TCP control logged BML sends and a TCP
+connection, then stalled after trying a Docker address. The job was stopped.
+
+Job 1618708 completed with `OMPI_MCA_pml=ucx UCX_TLS=rc,self
+UCX_NET_DEVICES=mlx5_0:1`, with the UCX variables explicitly forwarded via
+`mpirun -x`. Both ranks selected UCX and the solver passed on c2 and c3.
+This supports use of RC on the specified adapter, but UCX did not log the
+actual endpoint lanes. The OpenIB warning still appeared.
+
+The same transport environment was supplied at submission of jobs 1618709
+(hybrid 8 × 4) and 1618710 (MPI 32 × 1), on c2 and c3 with 16 requested
+slots each and core binding. All 40 ranks across the two jobs selected
+UCX, both boundary checks passed, and the analyzer accepted both records.
+These are isolated pilot results for N=128, L=1, K=20. The job scripts,
+transport logs and pilot results are under `~/wave-path-confirm.ZFufqPJT`.
+The production series was not submitted. Direct UCX lane verification or
+job-scoped device-counter evidence is still needed to claim an observed
+RDMA payload path.
+
+Job 1618712 subsequently verified the configured InfiniBand path with
+the frozen solver on c2 and c3, using 16 requested slots per node and
+core binding. The script and raw data are in
+`~/wave-ib-counters.nVDeupqG` on Polus. It explicitly passed
+`--mca pml ucx -x UCX_TLS -x UCX_NET_DEVICES` with
+`UCX_TLS=rc,self` and `UCX_NET_DEVICES=mlx5_0:1`. All ranks selected
+UCX, and both the 32 × 1 and 8 × 4 runs passed at N=256, L=1, K=20.
+Each InfiniBand port transmitted 10.54–10.59 MB during each run, close
+to the 10.404 MB expected per direction for 20 full halo exchanges over
+the 255 × 255 interior plane. The four-second idle interval showed
+0.002–1.029 MB transmitted per port. RX also rose but exceeded the
+expected payload, so the port counters are not a per-job byte count.
+The OpenIB warning persisted alongside successful UCX selection. The
+exact UCX lane was not printed. Use the explicit settings above for
+every two-node measurement and record them in the campaign metadata.

@@ -1,6 +1,7 @@
 #include "wave.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <iomanip>
 #include <limits>
@@ -8,7 +9,9 @@
 #include <stdexcept>
 #include <utility>
 
+#ifdef _OPENMP
 #include <omp.h>
+#endif
 
 namespace wave {
 namespace {
@@ -17,6 +20,15 @@ constexpr double pi = 3.141592653589793238462643383279502884;
 
 bool multiply_overflows(std::size_t a, std::size_t b) {
     return a != 0 && b > std::numeric_limits<std::size_t>::max() / a;
+}
+
+double wall_time() {
+#ifdef _OPENMP
+    return omp_get_wtime();
+#else
+    const auto now = std::chrono::steady_clock::now();
+    return std::chrono::duration<double>(now.time_since_epoch()).count();
+#endif
 }
 
 double laplacian(const std::vector<double>& layer, const Grid& grid,
@@ -64,8 +76,8 @@ std::string validate_config(const Config& config) {
     }
     const std::size_t nodes = side * side * side;
     if (multiply_overflows(nodes, sizeof(double)) ||
-        multiply_overflows(nodes * sizeof(double), 3)) {
-        return "storage size for three layers overflows size_t";
+        multiply_overflows(nodes * sizeof(double), 2)) {
+        return "storage size for two layers overflows size_t";
     }
 
     const double hx = config.lx / static_cast<double>(config.n);
@@ -121,14 +133,34 @@ double exact_solution(double x, double y, double z, double time,
            std::sin(pi * z / config.lz) * std::cos(frequency * time);
 }
 
-Result solve(const Config& config) {
+std::vector<double> sine_axis(std::size_t count, double spacing, double length,
+                              std::size_t offset) {
+    std::vector<double> values(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        const double coordinate = static_cast<double>(offset + i) * spacing;
+        values[i] = std::sin(pi * coordinate / length);
+    }
+    return values;
+}
+
+Result solve(const Config& config, StepVerification* verification, Timing* times) {
+    if (verification) {
+        *verification = {};
+    }
+    PhaseTimer release(times, cleanup, false);
+    PhaseTimer setup_timer(times, setup);
     const Grid grid = make_grid(config);
+    setup_timer.stop();
+    PhaseTimer allocate(times, allocation);
     std::vector<double> previous(grid.node_count, 0.0);
     std::vector<double> current(grid.node_count, 0.0);
-    std::vector<double> next(grid.node_count, 0.0);
+    allocate.stop();
 
     // Only interior nodes are initialized; all six faces stay exactly zero.
+    PhaseTimer initialize(times, initialization);
+#ifdef _OPENMP
 #pragma omp parallel for collapse(3) schedule(static) num_threads(config.threads)
+#endif
     for (std::size_t i = 1; i < config.n; ++i) {
         for (std::size_t j = 1; j < config.n; ++j) {
             for (std::size_t k = 1; k < config.n; ++k) {
@@ -142,19 +174,27 @@ Result solve(const Config& config) {
             }
         }
     }
+    initialize.stop();
 
     int effective_threads = 1;
+#ifdef _OPENMP
+    PhaseTimer team(times, team_setup);
 #pragma omp parallel num_threads(config.threads)
     {
 #pragma omp single
         effective_threads = omp_get_num_threads();
     }
+    team.stop();
+#endif
 
     const double tau = config.final_time / static_cast<double>(config.steps);
     const double tau_squared = tau * tau;
-    const double start = omp_get_wtime();
+    const double start = wall_time();
 
+    PhaseTimer first(times, first_step);
+#ifdef _OPENMP
 #pragma omp parallel for collapse(3) schedule(static) num_threads(config.threads)
+#endif
     for (std::size_t i = 1; i < config.n; ++i) {
         for (std::size_t j = 1; j < config.n; ++j) {
             for (std::size_t k = 1; k < config.n; ++k) {
@@ -165,45 +205,107 @@ Result solve(const Config& config) {
             }
         }
     }
+    first.stop();
+    if (verification) {
+        verify_step(*verification, config, grid, current.data(), 1);
+    }
 
     for (std::size_t time_step = 1; time_step < config.steps; ++time_step) {
+        PhaseTimer later(times, later_steps);
+#ifdef _OPENMP
 #pragma omp parallel for collapse(3) schedule(static) num_threads(config.threads)
+#endif
         for (std::size_t i = 1; i < config.n; ++i) {
             for (std::size_t j = 1; j < config.n; ++j) {
                 for (std::size_t k = 1; k < config.n; ++k) {
                     const std::size_t p = index(grid, i, j, k);
-                    next[p] = 2.0 * current[p] - previous[p] +
-                              tau_squared *
-                                  laplacian(current, grid, i, j, k);
+                    previous[p] = 2.0 * current[p] - previous[p] +
+                                  tau_squared *
+                                      laplacian(current, grid, i, j, k);
                 }
             }
         }
+        later.stop();
+        PhaseTimer rotate(times, rotate_layers);
         previous.swap(current);
-        current.swap(next);
+        rotate.stop();
+        if (verification) {
+            verify_step(*verification, config, grid, current.data(),
+                        time_step + 1);
+        }
     }
 
-    const double elapsed = omp_get_wtime() - start;
+    double elapsed = wall_time() - start;
+    if (verification) {
+        elapsed -= verification->elapsed_seconds;
+        if (times) (*times)[wave::verification] += verification->elapsed_seconds;
+    }
+    release.start();
     return {grid, std::move(current), elapsed, effective_threads};
 }
 
 double max_absolute_error(const Result& result, const Config& config) {
+    return max_absolute_error(result.grid, result.final_layer.data(), config);
+}
+
+double max_absolute_error(const Grid& grid, const double* layer,
+                          const Config& config) {
+    const auto sx = sine_axis(grid.side, grid.hx, config.lx);
+    const auto sy = sine_axis(grid.side, grid.hy, config.ly);
+    const auto sz = sine_axis(grid.side, grid.hz, config.lz);
+    const double frequency =
+        pi * std::sqrt(1.0 / (config.lx * config.lx) +
+                       1.0 / (config.ly * config.ly) +
+                       1.0 / (config.lz * config.lz));
+    const double amplitude = std::cos(frequency * config.final_time);
     double maximum = 0.0;
-#pragma omp parallel for collapse(3) reduction(max : maximum) schedule(static) \
+#ifdef _OPENMP
+#pragma omp parallel for reduction(max : maximum) schedule(static) \
     num_threads(config.threads)
+#endif
     for (std::size_t i = 0; i <= config.n; ++i) {
         for (std::size_t j = 0; j <= config.n; ++j) {
+            const double xy = sx[i] * sy[j];
             for (std::size_t k = 0; k <= config.n; ++k) {
-                const double x = static_cast<double>(i) * result.grid.hx;
-                const double y = static_cast<double>(j) * result.grid.hy;
-                const double z = static_cast<double>(k) * result.grid.hz;
-                const double error =
-                    std::abs(result.final_layer[index(result.grid, i, j, k)] -
-                             exact_solution(x, y, z, config.final_time, config));
+                const double exact = xy * sz[k] * amplitude;
+                const double error = std::abs(layer[index(grid, i, j, k)] - exact);
                 maximum = std::max(maximum, error);
             }
         }
     }
     return maximum;
+}
+
+void verify_step(StepVerification& verification, const Config& config,
+                 const Grid& grid, const double* layer, std::size_t step) {
+    const double start = wall_time();
+    const double tau = config.final_time / static_cast<double>(config.steps);
+    const double time = step == config.steps ? config.final_time : step * tau;
+    double maximum = 0.0;
+    for (std::size_t i = 0; i <= config.n; ++i) {
+        for (std::size_t j = 0; j <= config.n; ++j) {
+            for (std::size_t k = 0; k <= config.n; ++k) {
+                const double exact = exact_solution(i * grid.hx, j * grid.hy,
+                                                    k * grid.hz, time, config);
+                const double value = layer[index(grid, i, j, k)];
+                const double error = std::isfinite(value)
+                    ? std::abs(value - exact)
+                    : std::numeric_limits<double>::infinity();
+                maximum = std::max(maximum, error);
+            }
+        }
+    }
+    verification.errors.push_back(maximum);
+    verification.elapsed_seconds += wall_time() - start;
+}
+
+void write_step_verification(std::ostream& out,
+                             const StepVerification& verification) {
+    for (std::size_t i = 0; i < verification.errors.size(); ++i) {
+        out << "step_" << i + 1 << "_max_absolute_error="
+            << verification.errors[i] << '\n';
+    }
+    out << "step_verification_seconds=" << verification.elapsed_seconds << '\n';
 }
 
 }  // namespace wave

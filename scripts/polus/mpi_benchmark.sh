@@ -28,8 +28,8 @@ fi
 campaign=$2 mode=$3 n=$4 length=$5 ranks=$6 rep=$7
 [[ $n =~ ^(128|256|512)$ && $length =~ ^(1|pi)$ && $rep =~ ^[1-9][0-9]*$ ]] || exit 2
 case $mode in
-    mpi) threads=1; [[ $ranks =~ ^(1|4|8|16|32)$ ]] || exit 2 ;;
-    hybrid) threads=4; [[ $ranks =~ ^(1|2|4|8)$ ]] || exit 2 ;;
+    mpi) threads=1; binary=wave_solver_mpi_pure; [[ $ranks =~ ^(1|4|8|16|32)$ ]] || exit 2 ;;
+    hybrid) threads=4; binary=wave_solver_mpi; [[ $ranks =~ ^(1|2|4|8)$ ]] || exit 2 ;;
     *) exit 2 ;;
 esac
 slots=$((ranks*threads))
@@ -43,8 +43,8 @@ if ((slots > 20)); then
     export WAVE_MPI_TWO_NODES=1
 fi
 campaign=$(cd "$campaign" && pwd -P)
-[[ -x $campaign/bin/wave_solver_mpi && -x $campaign/bin/wave_solver_opt &&
-   -r $campaign/bin/mpi-build.txt && -d $campaign/logs ]] || exit 2
+[[ -x ${MPI_SOLVER:-$campaign/bin/$binary} && -d $campaign/logs ]] || exit 2
+[[ -r $campaign/bin/mpi-build.txt || -r $campaign/bin/build-and-runtime.txt ]] || exit 2
 export WAVE_MPI_ROOT="$(pwd -P)" WAVE_MPI_BIN_DIR="$campaign/bin"
 export WAVE_MPI_MODE=$mode WAVE_MPI_N=$n WAVE_MPI_LENGTH=$length
 export WAVE_MPI_RANKS=$ranks WAVE_MPI_THREADS=$threads WAVE_MPI_TEST=0

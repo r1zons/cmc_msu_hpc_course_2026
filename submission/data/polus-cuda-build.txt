@@ -1,0 +1,81 @@
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2019 NVIDIA Corporation
+Built on Thu_Oct_24_17:58:26_PDT_2019
+Cuda compilation tools, release 10.2, V10.2.89
+gcc (GCC) 7.3.1 20180303 (Red Hat 7.3.1-5)
+make: Entering directory '/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/source'
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -std=c++14 -Iinclude -O3 -arch=sm_35 -I/polusfs/soft/ompi4.0.2/include -Xcompiler=-pthread -DWAVE_BUILD_FLAGS='"/usr/local/cuda-10.2/bin/nvcc -ccbin mpicc -std=c++14 -Iinclude -O3 -arch=sm_35 -I/polusfs/soft/ompi4.0.2/include -Xcompiler=-pthread -Xcompiler=-pthread -Xlinker=-rpath -Xlinker=/polusfs/soft/ompi4.0.2/lib -Xlinker=--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi -lstdc++ -lm"' -c src/wave_mpi_cuda.cu -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_35/wave_mpi_cuda.o
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -std=c++14 -Iinclude -O3 -arch=sm_35 -DWAVE_BUILD_FLAGS='"/usr/local/cuda-10.2/bin/nvcc -ccbin mpicc -std=c++14 -Iinclude -O3 -arch=sm_35 -lstdc++ -lm"' src/wave_cuda.cu /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_35/wave_cuda_cpu.o -lstdc++ -lm -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_35/wave_solver_cuda
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -arch=sm_35 /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_35/wave_mpi_cuda.o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_35/wave_cuda_cpu.o -Xcompiler=-pthread -Xlinker=-rpath -Xlinker=/polusfs/soft/ompi4.0.2/lib -Xlinker=--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi -lstdc++ -lm -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_35/wave_solver_mpi_cuda
+make: Leaving directory '/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/source'
+2735ffe1b10edb7a53d7456b627b0c5b817ee085609e46dc441c093fbb7a2c6c  builds/sm_35/wave_solver_cuda
+ELF file    1: wave_solver_cuda.1.sm_35.cubin
+ELF file    2: wave_solver_cuda.2.sm_35.cubin
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016793_00000000_8_wave_cuda_cpp1_ii_b8f6bb077advanceILb0EEEvPKdS2_PdmNS_7WeightsE:
+  REG:20 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:384 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016793_00000000_8_wave_cuda_cpp1_ii_b8f6bb077advanceILb1EEEvPKdS2_PdmNS_7WeightsE:
+  REG:22 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:384 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016793_00000000_8_wave_cuda_cpp1_ii_b8f6bb0712error_blocksEPKdPdmmdd:
+  REG:36 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:368 CONSTANT[2]:152 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016793_00000000_8_wave_cuda_cpp1_ii_b8f6bb0710initializeEPdS0_S0_mmd:
+  REG:37 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:368 CONSTANT[2]:148 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN9wave_cuda10finish_maxEPd:
+  REG:32 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:328 CONSTANT[2]:4 TEXTURE:0 SURFACE:0 SAMPLER:0
+4cd436dd88026849a7cfb87dbc9f2f6fde29c694fe81ebf8e30888502588ed54  builds/sm_35/wave_solver_mpi_cuda
+ELF file    1: wave_solver_mpi_cuda.1.sm_35.cubin
+ELF file    2: wave_solver_mpi_cuda.2.sm_35.cubin
+ Function _ZN72_GLOBAL__N__48_tmpxft_00016792_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb076errorsEPKdNS_5ShapeEdPdmb:
+  REG:46 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:385 CONSTANT[2]:188 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN72_GLOBAL__N__48_tmpxft_00016792_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb0713transfer_faceEPdS0_NS_4FaceEb:
+  REG:10 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:377 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN72_GLOBAL__N__48_tmpxft_00016792_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb077advanceEPKdS1_PdNS_5ShapeEddddd:
+  REG:20 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:416 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN72_GLOBAL__N__48_tmpxft_00016792_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb0710initializeEPdNS_5ShapeEb:
+  REG:29 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:357 CONSTANT[2]:184 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN9wave_cuda10finish_maxEPd:
+  REG:32 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:328 CONSTANT[2]:4 TEXTURE:0 SURFACE:0 SAMPLER:0
+make: Entering directory '/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/source'
+mkdir -p /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -std=c++14 -Iinclude -O3 -arch=sm_60 -I/polusfs/soft/ompi4.0.2/include -Xcompiler=-pthread -DWAVE_BUILD_FLAGS='"/usr/local/cuda-10.2/bin/nvcc -ccbin mpicc -std=c++14 -Iinclude -O3 -arch=sm_60 -I/polusfs/soft/ompi4.0.2/include -Xcompiler=-pthread -Xcompiler=-pthread -Xlinker=-rpath -Xlinker=/polusfs/soft/ompi4.0.2/lib -Xlinker=--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi -lstdc++ -lm"' -c src/wave_mpi_cuda.cu -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60/wave_mpi_cuda.o
+/opt/rh/devtoolset-7/root/usr/bin/g++ -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -c src/wave.cpp -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60/wave_cuda_cpu.o
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -std=c++14 -Iinclude -O3 -arch=sm_60 -DWAVE_BUILD_FLAGS='"/usr/local/cuda-10.2/bin/nvcc -ccbin mpicc -std=c++14 -Iinclude -O3 -arch=sm_60 -lstdc++ -lm"' src/wave_cuda.cu /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60/wave_cuda_cpu.o -lstdc++ -lm -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60/wave_solver_cuda
+/usr/local/cuda-10.2/bin/nvcc -ccbin "mpicc" -arch=sm_60 /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60/wave_mpi_cuda.o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60/wave_cuda_cpu.o -Xcompiler=-pthread -Xlinker=-rpath -Xlinker=/polusfs/soft/ompi4.0.2/lib -Xlinker=--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi -lstdc++ -lm -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/builds/sm_60/wave_solver_mpi_cuda
+make: Leaving directory '/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-handoff.E6y7XF/source'
+7f3f8d5ff3c95123bd10070514f776025f1d8872495a73815dfd0adf6fb6eacc  builds/sm_60/wave_solver_cuda
+ELF file    1: wave_solver_cuda.1.sm_60.cubin
+ELF file    2: wave_solver_cuda.2.sm_60.cubin
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016808_00000000_8_wave_cuda_cpp1_ii_b8f6bb077advanceILb0EEEvPKdS2_PdmNS_7WeightsE:
+  REG:26 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:384 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016808_00000000_8_wave_cuda_cpp1_ii_b8f6bb077advanceILb1EEEvPKdS2_PdmNS_7WeightsE:
+  REG:24 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:384 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016808_00000000_8_wave_cuda_cpp1_ii_b8f6bb0712error_blocksEPKdPdmmdd:
+  REG:44 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:368 CONSTANT[2]:56 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN68_GLOBAL__N__44_tmpxft_00016808_00000000_8_wave_cuda_cpp1_ii_b8f6bb0710initializeEPdS0_S0_mmd:
+  REG:38 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:368 CONSTANT[2]:56 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN9wave_cuda10finish_maxEPd:
+  REG:32 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:328 CONSTANT[2]:4 TEXTURE:0 SURFACE:0 SAMPLER:0
+4c864005044397b0e5051f2884155d648eaef953f4f135b58a55700b1f538a2f  builds/sm_60/wave_solver_mpi_cuda
+ELF file    1: wave_solver_mpi_cuda.1.sm_60.cubin
+ELF file    2: wave_solver_mpi_cuda.2.sm_60.cubin
+ Function _ZN72_GLOBAL__N__48_tmpxft_000167f7_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb076errorsEPKdNS_5ShapeEdPdmb:
+  REG:52 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:385 CONSTANT[2]:96 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN72_GLOBAL__N__48_tmpxft_000167f7_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb0713transfer_faceEPdS0_NS_4FaceEb:
+  REG:20 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:377 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN72_GLOBAL__N__48_tmpxft_000167f7_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb077advanceEPKdS1_PdNS_5ShapeEddddd:
+  REG:26 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:416 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN72_GLOBAL__N__48_tmpxft_000167f7_00000000_6_wave_mpi_cuda_cpp1_ii_b8f6bb0710initializeEPdNS_5ShapeEb:
+  REG:32 STACK:56 SHARED:0 LOCAL:0 CONSTANT[0]:357 CONSTANT[2]:96 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN9wave_cuda10finish_maxEPd:
+  REG:32 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:328 CONSTANT[2]:4 TEXTURE:0 SURFACE:0 SAMPLER:0
+Job <1652724> is submitted to queue <short>.
+Job <1652725> is submitted to queue <short>.
+Job <1652726> is submitted to queue <short>.
+Job <1652727> is submitted to queue <short>.
+Job <1652728> is submitted to queue <short>.
+Job <1652729> is submitted to queue <short>.
+Job <1652730> is submitted to queue <short>.
+Job <1652731> is submitted to queue <short>.
+Job <1652732> is submitted to queue <short>.
+Job <1652733> is submitted to queue <short>.
+Job <1652734> is submitted to queue <short>.
+Job <1652735> is submitted to queue <short>.

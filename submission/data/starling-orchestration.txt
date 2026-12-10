@@ -1,0 +1,45 @@
+Waiting for pilots 52322 52323 52324
+Validating pilots and starting the main campaign
+validated pilots: ['52322', '52323', '52324']
+r1-t1 52343 0-17
+r4-t1 52344 0-17
+r8-t1 52345 0-17
+r16-t1 52346 0-17
+r32-t1 52347 0-17
+r1-t4 52348 0-17
+r2-t4 52349 0-17
+r4-t4 52350 0-17
+r8-t4 52351 0-17
+r1-t2 52352 0-17
+r1-t8 52353 0-17
+r1-t10 52354 0-17
+r1-t16 52355 0-17
+r2-t1 52356 0-17
+r2-t2 52357 0-17
+r2-t8 52358 0-17
+r2-t10 52359 0-17
+r2-t16 52360 0-17
+r3-t10 52361 0-17
+r4-t2 52362 0-17
+r4-t8 52363 0-17
+r4-t10 52364 0-17
+r8-t2 52365 0-17
+r16-t2 52366 0-17
+serial 52367
+one-pure 52368
+one-hybrid 52369
+pure-16 52370
+pure-32 52371
+pure-48 52372
+pure-64 52373
+hybrid-16 52374
+hybrid-32 52375
+hybrid-48 52376
+hybrid-64 52377
+hybrid-64-wide 52378
+one-smt64 52379
+Waiting for 24 arrays, the serial reference and 12 experiment jobs
+valid=432 expected=432
+serial_valid=18 expected=18
+valid=240 expected=240
+collection_status main=0 serial=0 experiments=0

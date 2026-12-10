@@ -1,0 +1,13 @@
+mode	job_id
+gpu1	1652724
+gpu2	1652725
+hybrid8	1652726
+openmp	1652727
+mpi	1652728
+hybrid2	1652729
+serial	1652730
+serial-grid	1652731
+mpi-grid	1652732
+hybrid-grid	1652733
+mpi-32	1652734
+hybrid-8x4	1652735

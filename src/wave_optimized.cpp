@@ -13,6 +13,24 @@ namespace {
 constexpr std::size_t layer_alignment = 64;
 constexpr double pi = 3.141592653589793238462643383279502884;
 
+wave::Clock::time_point begin_loop(wave::Timing* times) {
+    wave::Clock::time_point start{};
+    if (times) {
+#pragma omp master
+        start = wave::Clock::now();
+#pragma omp barrier
+    }
+    return start;
+}
+
+void end_loop(wave::Timing* times, wave::Phase phase, wave::Clock::time_point start) {
+    // The worksharing loop or single region already waited for all writers.
+    if (times) {
+#pragma omp master
+        (*times)[phase] += wave::seconds_since(start);
+    }
+}
+
 }  // namespace
 
 AlignedLayer::AlignedLayer(std::size_t size)
@@ -24,15 +42,22 @@ void AlignedLayer::AlignedDelete::operator()(double* pointer) const noexcept {
     ::operator delete[](pointer, std::align_val_t{layer_alignment});
 }
 
-Result solve(const wave::Config& config) {
+Result solve(const wave::Config& config, wave::StepVerification* verification,
+             wave::Timing* times) {
+    if (verification) {
+        *verification = {};
+    }
+    wave::PhaseTimer release(times, wave::cleanup, false);
+    wave::PhaseTimer setup(times, wave::setup);
     const wave::Grid grid = wave::make_grid(config);
+    setup.stop();
+    wave::PhaseTimer allocation(times, wave::allocation);
     AlignedLayer layer_a(grid.node_count);
     AlignedLayer layer_b(grid.node_count);
-    AlignedLayer layer_c(grid.node_count);
+    allocation.stop();
 
     double* previous = layer_a.data();
     double* current = layer_b.data();
-    double* next = layer_c.data();
 
     const std::size_t side = grid.side;
     const std::size_t stride_i = side * side;
@@ -50,10 +75,14 @@ Result solve(const wave::Config& config) {
     int effective_threads = 1;
     double start = 0.0;
     double elapsed = 0.0;
+    wave::PhaseTimer team(times, wave::team_setup);
 
 #pragma omp parallel num_threads(config.threads) \
-    shared(previous, current, next, effective_threads, start, elapsed)
+    shared(previous, current, effective_threads, start, elapsed)
     {
+#pragma omp master
+        team.stop();
+        auto phase = begin_loop(times);
         // Match the stencil's iteration range; fold in the two boundary slabs.
 #pragma omp for schedule(static)
         for (std::size_t i = 1; i < config.n; ++i) {
@@ -64,11 +93,12 @@ Result solve(const wave::Config& config) {
             for (std::size_t p = slab_begin; p < slab_end; ++p) {
                 previous[p] = 0.0;
                 current[p] = 0.0;
-                next[p] = 0.0;
             }
         }
+        end_loop(times, wave::zero_layers, phase);
 
         // Initial u^0 setup is intentionally outside the measured solve time.
+        phase = begin_loop(times);
 #pragma omp for schedule(static)
         for (std::size_t i = 1; i < config.n; ++i) {
             const double sin_i =
@@ -84,13 +114,16 @@ Result solve(const wave::Config& config) {
                 }
             }
         }
+        end_loop(times, wave::initialization, phase);
 
-#pragma omp single
+#pragma omp master
         {
             effective_threads = omp_get_num_threads();
             start = omp_get_wtime();
         }
+#pragma omp barrier
 
+        phase = begin_loop(times);
 #pragma omp for schedule(static)
         for (std::size_t i = 1; i < config.n; ++i) {
             for (std::size_t j = 1; j < config.n; ++j) {
@@ -109,9 +142,15 @@ Result solve(const wave::Config& config) {
                 }
             }
         }
+        end_loop(times, wave::first_step, phase);
 
+        if (verification) {
+#pragma omp single
+            wave::verify_step(*verification, config, grid, current, 1);
+        }
         for (std::size_t time_step = 1; time_step < config.steps;
              ++time_step) {
+            phase = begin_loop(times);
 #pragma omp for schedule(static)
             for (std::size_t i = 1; i < config.n; ++i) {
                 for (std::size_t j = 1; j < config.n; ++j) {
@@ -119,7 +158,8 @@ Result solve(const wave::Config& config) {
 #pragma omp simd
                     for (std::size_t k = 1; k < config.n; ++k) {
                         const std::size_t p = row + k;
-                        next[p] =
+                        // The old layer is read only at the destination point.
+                        previous[p] =
                             next_center * current[p] - previous[p] +
                             weight_i *
                                 (current[p - stride_i] + current[p + stride_i]) +
@@ -129,46 +169,35 @@ Result solve(const wave::Config& config) {
                     }
                 }
             }
+            end_loop(times, wave::later_steps, phase);
+            phase = begin_loop(times);
 #pragma omp single
-            {
-                std::swap(previous, current);
-                std::swap(current, next);
+            std::swap(previous, current);
+            end_loop(times, wave::rotate_layers, phase);
+            if (verification) {
+#pragma omp single
+                wave::verify_step(*verification, config, grid, current,
+                                  time_step + 1);
             }
         }
 
-#pragma omp single
+#pragma omp master
         elapsed = omp_get_wtime() - start;
     }
 
+    if (verification) {
+        elapsed -= verification->elapsed_seconds;
+        if (times) (*times)[wave::verification] += verification->elapsed_seconds;
+    }
+    release.start();
     if (current == layer_a.data()) {
         return {grid, std::move(layer_a), elapsed, effective_threads};
     }
-    if (current == layer_b.data()) {
-        return {grid, std::move(layer_b), elapsed, effective_threads};
-    }
-    return {grid, std::move(layer_c), elapsed, effective_threads};
+    return {grid, std::move(layer_b), elapsed, effective_threads};
 }
 
 double max_absolute_error(const Result& result, const wave::Config& config) {
-    double maximum = 0.0;
-#pragma omp parallel for schedule(static) reduction(max : maximum) \
-    num_threads(config.threads)
-    for (std::size_t i = 0; i <= config.n; ++i) {
-        for (std::size_t j = 0; j <= config.n; ++j) {
-            for (std::size_t k = 0; k <= config.n; ++k) {
-                const double x = static_cast<double>(i) * result.grid.hx;
-                const double y = static_cast<double>(j) * result.grid.hy;
-                const double z = static_cast<double>(k) * result.grid.hz;
-                const std::size_t p = wave::index(result.grid, i, j, k);
-                maximum = std::max(
-                    maximum,
-                    std::abs(result.final_layer[p] -
-                             wave::exact_solution(x, y, z, config.final_time,
-                                                  config)));
-            }
-        }
-    }
-    return maximum;
+    return wave::max_absolute_error(result.grid, result.final_layer.data(), config);
 }
 
 }  // namespace wave_opt

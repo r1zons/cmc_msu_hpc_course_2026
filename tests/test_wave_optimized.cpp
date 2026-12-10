@@ -19,15 +19,21 @@ std::size_t at(std::size_t n, std::size_t i, std::size_t j, std::size_t k) {
     return (i * side + j) * side + k;
 }
 
-void test_first_layer_and_boundaries() {
-    const wave::Config config{2, 1.0, 1.0, 1.0, 0.01, 1, 2};
-    const wave_opt::Result result = wave_opt::solve(config);
-    require(std::abs(result.final_layer[at(2, 1, 1, 1)] - 0.9988) < 1.0e-14,
-            "optimized K=1 hand check failed");
-    for (std::size_t p = 0; p < result.final_layer.size(); ++p) {
-        if (p != at(2, 1, 1, 1)) {
-            require(result.final_layer[p] == 0.0,
-                    "optimized boundary is nonzero");
+void test_single_interior_plane_and_rotation() {
+    // At N=2 the center has Laplacian -24*u and one thread owns all planes.
+    const double theta = std::acos(0.9988);
+    for (std::size_t steps = 1; steps <= 4; ++steps) {
+        const wave::Config config{2, 1.0, 1.0, 1.0, 0.01 * steps, steps, 4};
+        const wave_opt::Result result = wave_opt::solve(config);
+        const std::size_t center = at(2, 1, 1, 1);
+        require(std::abs(result.final_layer[center] - std::cos(steps * theta)) <
+                    1.0e-14,
+                "optimized single-node recurrence failed");
+        for (std::size_t p = 0; p < result.final_layer.size(); ++p) {
+            if (p != center) {
+                require(result.final_layer[p] == 0.0,
+                        "optimized boundary is nonzero after rotation");
+            }
         }
     }
 }
@@ -86,7 +92,7 @@ void test_threads_are_deterministic() {
 
 int main() {
     try {
-        test_first_layer_and_boundaries();
+        test_single_interior_plane_and_rotation();
         test_discrete_mode();
         test_threads_are_deterministic();
         std::cout << "All optimized numerical tests passed.\n";

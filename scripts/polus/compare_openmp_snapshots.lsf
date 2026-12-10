@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#BSUB -J "wave_snapshot[1-5]%1"
+#BSUB -q short
+#BSUB -W 00:10
+#BSUB -n 20
+#BSUB -x
+#BSUB -R "span[hosts=1]"
+#BSUB -m polus-c4-ib.bmc.hpc.cs.msu.ru
+#BSUB -o wave_snapshot.%J.%I.out
+#BSUB -e wave_snapshot.%J.%I.err
+
+# Submit from a writable directory on Polus with bsub < compare_openmp_snapshots.lsf.
+# Set OCTOBER_SOLVER or DECEMBER_SOLVER before submission if an archive moved.
+set -eo pipefail
+source /polusfs/modules/anaconda/anaconda3-2023.03/etc/profile.d/conda.sh
+conda activate "$HOME/.conda/envs/wave-cpp17"
+set -u
+export LC_ALL=C OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close
+export OMP_DISPLAY_AFFINITY=TRUE
+export LD_LIBRARY_PATH="$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+october=${OCTOBER_SOLVER:-$HOME/proj/results/polus/optimization_ab/2026-10-23_14-51-36/bin/wave_solver_optimized}
+december=${DECEMBER_SOLVER:-$HOME/wave-task1-o3.dgp7ht2R/campaign/bin/wave_solver_optimized}
+printf '%s  %s\n' \
+    e81d4b7caff79f107be6a656ea7b38ee6324a29a2d1198f66d6503a7858d445b "$october" \
+    5a3c1ca9cf01c96d39f37283d525b1947b9207c1c68bd8ccad1a5faef4006c5f "$december" | sha256sum -c
+
+index=${LSB_JOBINDEX:?expected an LSF array job}
+printf 'host=%s job=%s index=%s\n' "$(hostname -f)" "$LSB_JOBID" "$index"
+awk '/^(Cpus|Mems)_allowed_list:/' /proc/self/status
+lscpu
+ldd "$october"
+ldd "$december"
+versions=(october december)
+if (( index % 2 == 0 )); then versions=(december october); fi
+cases=(1:cores 20:cores)
+# December's one-thread measurements used logical CPU 0. Check its availability
+# in this allocation before repeating the pair with the historical binding.
+if taskset -c 0 true; then cases+=('1:{0}'); fi
+for placement in "${cases[@]}"; do
+    threads=${placement%%:*}
+    export OMP_PLACES=${placement#*:}
+    export OMP_NUM_THREADS=$threads
+    for version in "${versions[@]}"; do
+        solver=$october
+        if [[ $version == december ]]; then solver=$december; fi
+        printf 'measurement version=%s threads=%s places=%s repetition=%s\n' "$version" "$threads" "$OMP_PLACES" "$index"
+        # Bash time is available on c4 and includes startup and teardown.
+        output=$(TIMEFORMAT="process_seconds=%3R version=$version threads=$threads places=$OMP_PLACES"
+            time "$solver" --n 512 --lx 1 --ly 1 --lz 1 --time 0.011276372445109879 \
+            --steps 20 --threads "$threads")
+        printf '%s\n' "$output"
+        awk -F= -v p="$threads" '
+            $1 == "solver_variant" { optimized = ($2 == "optimized_v2") }
+            $1 == "openmp_threads" { team = ($2 == p) }
+            $1 == "solve_wall_seconds" { measured = ($2 + 0 > 0) }
+            $1 == "max_absolute_error" { correct = ($2 > 4.42689e-9 && $2 < 4.42692e-9) }
+            END { exit !(optimized && team && measured && correct) }
+        ' <<< "$output"
+    done
+done

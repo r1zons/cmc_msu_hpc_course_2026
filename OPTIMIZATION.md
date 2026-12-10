@@ -1,14 +1,13 @@
 # OpenMP V1 optimization notes
 
-The historical V1 implementation and all full-campaign scripts remain intact.
-The new executable is `build/wave_solver_opt`; it uses the same CLI,
-double-precision scheme, boundary conditions, three time layers, and error
-calculation as `build/wave_solver`.
+The optimized executable is `build/wave_solver_opt`. Both OpenMP executables
+use the same CLI, double-precision scheme and boundary conditions. Current
+builds store two time layers and use separable sine tables for the final error.
 
 ## Baseline diagnosis
 
-The existing solver already rotates three `std::vector` objects in O(1), so
-there is no per-step full-layer copy to remove. Its important costs are:
+The historical baseline rotated three `std::vector` objects in O(1).
+Its important costs were:
 
 - `collapse(3)` prevents Clang 19 from vectorizing the stencil loops in a local
   optimization report. It also turns the natural contiguous inner loop into an
@@ -21,12 +20,44 @@ there is no per-step full-layer copy to remove. Its important costs are:
 
 The optimized variant therefore uses a persistent OpenMP region, static
 outer-`i` partitioning, explicit SIMD over contiguous `k`, precomputed stencil
-weights, 64-byte-aligned uninitialized layers, and parallel first touch of all
-three layers. Layer roles are still changed only by pointer swaps. Ordinary
+weights, 64-byte-aligned uninitialized layers, and parallel first touch of both
+layers. After the first step, the stencil overwrites the corresponding element
+of the previous layer and swaps the two pointers. Ordinary
 cached stores are retained because an output layer becomes the current input
 on the next time step; non-temporal stores would discard useful data.
 
-## Traffic and roofline model
+## Размещение памяти в оптимизированной сборке
+
+В `src/wave_optimized.cpp` вызывающий поток до `omp parallel` создаёт два
+`AlignedLayer`. Каждый слой занимает `(N+1)³ * sizeof(double)` байт. Вызов
+выровненного `operator new[]` с выравниванием 64 байта оставляет элементы
+неинициализированными. Внутренние циклы работают через указатели `double*`,
+владельцами буферов остаются `unique_ptr` с выровненным `operator delete[]`.
+
+Первый проход `for schedule(static)` зануляет оба буфера. Поток,
+получивший `i=1`, зануляет также плоскость `i=0`. Поток с `i=N-1` зануляет
+также `i=N`. При `N=2` единственная итерация `i=1` охватывает все три
+плоскости, остальные потоки не получают итераций. Инициализация `u⁰`,
+первый шаг и последующие stencil-циклы используют тот же диапазон `1..N-1`,
+ту же команду и `schedule(static)`. Поэтому поток, зануливший внутреннюю
+плоскость в обоих буферах, записывает её на каждом шаге. Соседние
+плоскости он может читать. Границы после зануления остаются нулевыми.
+
+На странице, целиком принадлежащей одному диапазону, все первые записи
+выполняет владелец этого диапазона. Слои выровнены на 64 байта, поэтому
+страница может пересекать границу между диапазонами двух или более потоков.
+Порядок их первых записей зависит от выполнения. Физический NUMA-узел
+страницы также зависит от привязки потоков, политики памяти ОС и того,
+была ли страница уже отображена аллокатором.
+
+По буквальному замечанию преподавателя о выделении памяти внутри
+параллельной области текущий вызов аллокатора расположен снаружи.
+Перенос вызова в `omp single` оставил бы один выделяющий поток.
+Текущая схема сохраняет параллельную первую запись и постоянных владельцев
+плоскостей. Для вывода о физическом размещении и его влиянии на время нужны
+проверки с привязкой к сокетам и измерениями на ПОЛЮСЕ.
+
+## Historical three-layer traffic and roofline model
 
 For `N=512`, one layer has `513^3 = 135,005,697` doubles, or 1.080 GB; three
 layers occupy 3.240 GB. Twenty steps update

@@ -14,7 +14,7 @@ set -uo pipefail
 : "${LSB_JOBID:?submit via LSF}"
 : "${LSB_MCPU_HOSTS:?missing LSF host allocation}"
 : "${WAVE_MPI_BIN_DIR:=$WAVE_MPI_ROOT/build}"
-export MPI_SOLVER="$WAVE_MPI_BIN_DIR/wave_solver_mpi"
+export WAVE_MPI_BIN_DIR
 export MPI_REPORT_BINDINGS=${MPI_REPORT_BINDINGS:-1}
 export MPI_HOSTFILE="${LSB_JOB_TMPDIR:-/tmp}/wave-mpi-hosts.$LSB_JOBID"
 umask 077
@@ -26,11 +26,23 @@ printf '%s\n' "$LSB_MCPU_HOSTS" | awk '
     }}' > "$MPI_HOSTFILE"
 printf 'lsf_job_id=%s\nlsf_slots=%s\nlsf_hosts=%s\nlsf_queue=%s\n' \
     "$LSB_JOBID" "$LSB_DJOB_NUMPROC" "$LSB_MCPU_HOSTS" "${LSB_QUEUE:-unknown}"
-cat "$WAVE_MPI_BIN_DIR/mpi-build.txt"
-sha256sum "$MPI_SOLVER" "$WAVE_MPI_BIN_DIR/wave_solver_opt"
+if [[ -r "$WAVE_MPI_BIN_DIR/mpi-build.txt" ]]; then
+    cat "$WAVE_MPI_BIN_DIR/mpi-build.txt"
+else
+    cat "$WAVE_MPI_BIN_DIR/build-and-runtime.txt"
+fi
 if [[ ${WAVE_MPI_TEST:-0} != 0 ]]; then
+    sha256sum "${MPI_SOLVER:-$WAVE_MPI_BIN_DIR/wave_solver_mpi_pure}" \
+        "${MPI_SOLVER:-$WAVE_MPI_BIN_DIR/wave_solver_mpi}" "$WAVE_MPI_BIN_DIR/wave_solver_opt"
     "$PYTHON" tests/test_wave_mpi.py "$WAVE_MPI_BIN_DIR/wave_solver_opt" "$WAVE_MPI_TEST"
 else
+    case "${WAVE_MPI_MODE:?}" in
+        mpi) binary=wave_solver_mpi_pure ;;
+        hybrid) binary=wave_solver_mpi ;;
+        *) echo "unknown MPI mode: $WAVE_MPI_MODE" >&2; exit 2 ;;
+    esac
+    export MPI_SOLVER="${MPI_SOLVER:-$WAVE_MPI_BIN_DIR/$binary}"
+    sha256sum "$MPI_SOLVER"
     if [[ ${WAVE_MPI_TWO_NODES:-0} == 1 ]]; then
         printf '%s\n' "$LSB_MCPU_HOSTS" |
             awk 'NF != 4 || $1 == $3 || $2 != 16 || $4 != 16 {exit 1}'

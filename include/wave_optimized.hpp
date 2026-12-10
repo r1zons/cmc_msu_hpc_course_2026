@@ -40,7 +40,9 @@ struct Result {
     int effective_threads = 0;
 };
 
-Result solve(const wave::Config& config);
+Result solve(const wave::Config& config,
+             wave::StepVerification* verification = nullptr,
+             wave::Timing* times = nullptr);
 double max_absolute_error(const Result& result, const wave::Config& config);
 
 }  // namespace wave_opt

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+CAMPAIGN='@campaign@'
+REPO='@repo@'
+ID='@measurement_id@' MODE='@mode@' N='@n@' LENGTH='@length@'
+STEPS='@steps@' FINAL_TIME='@final_time@' CFL='@cfl@'
+RANKS='@ranks@' THREADS='@threads@' DIMS='@dims@'
+EXPECTED_NODES='@expected_nodes@' EXPECTED_SLOTS='@expected_slots@'
+SLOTS_PER_NODE='@slots_per_node@'
+ALLOWED_COMPUTE_HOSTS='@allowed_compute_hosts@'
+USE_IB='@use_ib@'
+cd "$REPO"
+source scripts/polus/config.sh
+source "$POLUS_CONDA_BASE/etc/profile.d/conda.sh"
+conda activate "$POLUS_CONDA_ENV"
+export LD_LIBRARY_PATH="$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+source scripts/polus/mpi_env.sh
+: "${LSB_JOBID:?must be submitted with LSF}"
+: "${LSB_MCPU_HOSTS:?missing actual LSF host allocation}"
+[[ ${LSB_DJOB_NUMPROC:-} == "$EXPECTED_SLOTS" ]] || { echo 'unexpected slot total' >&2; exit 2; }
+"$PYTHON" - "$LSB_MCPU_HOSTS" "$EXPECTED_NODES" "$EXPECTED_SLOTS" "$RANKS" "$THREADS" "$SLOTS_PER_NODE" "$ALLOWED_COMPUTE_HOSTS" <<'PY'
+import sys
+items=sys.argv[1].split(); nodes=int(sys.argv[2]); slots=int(sys.argv[3]); ranks=int(sys.argv[4]); threads=int(sys.argv[5]); per_node=int(sys.argv[6])
+if len(items)%2: raise SystemExit('malformed LSB_MCPU_HOSTS')
+pairs=list(zip(items[::2],map(int,items[1::2])))
+allowed=set(sys.argv[7].split())
+if allowed and any(host not in allowed for host,_ in pairs): raise SystemExit('allocation contains an unapproved host')
+if len({host for host,_ in pairs})!=nodes: raise SystemExit('allocation repeats a host')
+if len(pairs)!=nodes or sum(n for _,n in pairs)!=slots: raise SystemExit('allocation does not match campaign row')
+if nodes==1 and (pairs[0][1]<ranks*threads or pairs[0][1]>per_node): raise SystemExit('single-node allocation exceeds configured capacity')
+if nodes==2 and (any(n!=per_node for _,n in pairs) or ranks*threads!=nodes*per_node): raise SystemExit('two-node allocation does not match configured per-node capacity')
+PY
+export WAVE_MPI_ROOT="$REPO" WAVE_MPI_BIN_DIR="$CAMPAIGN/bin"
+export MPI_HOSTFILE="${LSB_JOB_TMPDIR:-/tmp}/wave-mpi-hosts.$LSB_JOBID"
+printf '%s\n' "$LSB_MCPU_HOSTS" | awk '{for(i=1;i<=NF;i+=2) print $i " slots=" $(i+1) " max_slots=" $(i+1)}' > "$MPI_HOSTFILE"
+export MPI_MAP_BY="ppr:$((RANKS / EXPECTED_NODES)):node:PE=$THREADS"
+[[ $EXPECTED_NODES == 1 ]] && export MPI_MAP_BY="slot:PE=$THREADS"
+export OMP_NUM_THREADS="$THREADS" OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close
+export MPI_SOLVER="$CAMPAIGN/bin/@solver@"
+export MPI_REPORT_BINDINGS=1
+if [[ $USE_IB == 1 ]]; then
+    export WAVE_POLUS_UCX_RC=1 OMPI_MCA_pml=ucx UCX_TLS=rc,self UCX_NET_DEVICES=mlx5_0:1
+fi
+if [[ ! -x $MPI_SOLVER ]]; then echo 'frozen MPI binary missing' >&2; exit 2; fi
+receipt=$(cd "$CAMPAIGN/bin"; sha256sum "@solver@")
+grep -Fx -- "$receipt" "$CAMPAIGN/bin/SHA256SUMS"
+export MPI_SOLVER_SHA256=${receipt%% *}
+OUT="$CAMPAIGN/measurements/$ID.$LSB_JOBID.stdout"
+START_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+set -o noclobber
+bash run.sh "$MODE" --ranks "$RANKS" --threads "$THREADS" --n "$N" --length "$LENGTH" \
+  --steps "$STEPS" --cfl "$CFL" --dims "$DIMS" >"$OUT"
+set +o noclobber
+FINISH_UTC=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+"$PYTHON" scripts/mpi_campaign_record.py "$CAMPAIGN" "$ID" "$LSB_JOBID" "$LSB_MCPU_HOSTS" \
+  "$MODE" "$N" "$LENGTH" "$STEPS" "$FINAL_TIME" "$RANKS" "$THREADS" "$DIMS" \
+  "$EXPECTED_SLOTS" "$EXPECTED_NODES" "${LSB_QUEUE:-unknown}" "$START_UTC" "$FINISH_UTC" "$OUT"

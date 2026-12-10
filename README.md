@@ -10,6 +10,8 @@ as `build/wave_solver_opt`. Its design, local measurements, traffic model, and
 non-submitting Polus A/B workflow are documented in `OPTIMIZATION.md`.
 
 For the distributed MPI and hybrid MPI+OpenMP builds, see [MPI.md](MPI.md).
+Сборки CUDA и MPI+CUDA, а также поля `--timings` для CPU и GPU описаны в
+[CUDA.md](CUDA.md).
 
 `N` is the number of intervals on **each** spatial axis. Node indices are
 `0..N`, so the solver stores `(N+1)^3` nodes per time layer. `T` is physical
@@ -17,18 +19,40 @@ simulation time; it is unrelated to the measured program runtime.
 
 ## Build
 
-The default build uses a GNU-compatible compiler and OpenMP:
+| Цель `make` | Файл в `BUILD_DIR` | Решатель |
+| --- | --- | --- |
+| `all` (по умолчанию), `openmp` | `wave_solver` | `main.cpp` → `wave::solve` в `wave.cpp`, исходный OpenMP |
+| `serial` | `wave_solver_serial` | `main.cpp` → `wave::solve` в `wave.cpp`, последовательная сборка |
+| `optimized` | `wave_solver_opt` | `main_optimized.cpp` → `wave_opt::solve` в `wave_optimized.cpp` |
+| `mpi-pure` | `wave_solver_mpi_pure` | `wave_mpi.cpp`, MPI без OpenMP |
+| `hybrid`, `mpi` (совместимая цель) | `wave_solver_mpi` | `wave_mpi.cpp`, MPI + OpenMP |
+
+Основная оптимизированная OpenMP-сборка запускается так.
 
 ```sh
-make
+make optimized
+./build/wave_solver_opt --n 8 --lx 1 --ly 1.3 --lz 2 --time 0.05 --steps 5 --threads 4
 ```
 
-The compiler and flags can be overridden, for example on macOS with Homebrew
-LLVM:
+По умолчанию `BUILD_DIR=build` и `CXXFLAGS=-O3 -Wall -Wextra -Wpedantic`.
+В вывод каждого CPU-запуска попадают `build_compiler` и `build_flags`.
+Эти поля также можно получить отдельным вызовом `--build-info` без расчёта.
+`build_flags` содержит параметры компиляции и линковки, переданные из
+Makefile. Параметры, добавленные MPI-обёрткой, доступны через
+`mpicxx --showme:compile` и `mpicxx --showme:link` в Open MPI.
+Для сравнения флагов используйте отдельные каталоги сборки. Make может
+переиспользовать файл при изменении значения переменной из командной строки.
 
 ```sh
-make CXX=/usr/local/opt/llvm/bin/clang++
+make BUILD_DIR=build/o3 optimized
+make BUILD_DIR=build/o2 optimized CXXFLAGS='-O2 -Wall -Wextra -Wpedantic'
 ```
+
+Скрипты `openmp_1t.lsf`, `openmp_4t.lsf`, бенчмарки и пилоты OpenMP
+используют исторический `wave_solver`. Полная серия V1 и повторная проверка
+копируют его в каталог запуска. Скрипт A/B сохраняет две сборки под именами
+`wave_solver_baseline` и `wave_solver_optimized`. Размещение памяти
+оптимизированной версии описано в [OPTIMIZATION.md](OPTIMIZATION.md).
 
 ## Run
 
@@ -44,10 +68,22 @@ unstable inputs instead of changing the requested time step. Output is emitted
 as stable `key=value` lines and includes numerical solve time and final-layer
 maximum absolute error against the analytical solution.
 
+Для `wave_solver_serial` укажите `--threads 1`. Он использует исходный
+семиточечный шаблон, ту же формулу первого слоя и тот же порядок ротации.
+`solve_wall_seconds` охватывает счёт первого и последующих шагов, включая
+ротацию, после выделения слоёв и инициализации `u⁰`. Финальная оценка ошибки
+выполняется за пределами этого интервала.
+
+Флаг `--verify` добавляет `step_<номер>_max_absolute_error` для слоёв с
+первого по `K` и `step_verification_seconds` для суммарного времени этих
+проверок. Длительность проверочных проходов вычитается из времени решения.
+Для замеров производительности запускайте решатель без `--verify`, так как
+проверочные проходы меняют состояние кэша и синхронизацию.
+
 ## Tests
 
 ```sh
-make test
+make test-all
 ```
 
 Python-based benchmark infrastructure tests require Python 3.7 or newer. The

@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+#BSUB -J wave_openmp_pair
+#BSUB -q short
+#BSUB -W 00:17
+#BSUB -n 20
+#BSUB -x
+#BSUB -R "span[hosts=1]"
+#BSUB -m polus-c4-ib.bmc.hpc.cs.msu.ru
+#BSUB -o paired.%J.out
+#BSUB -e paired.%J.err
+
+set -eo pipefail
+source environment.sh
+set -u
+[[ $(hostname -s) == polus-c4-ib && ${LSB_DJOB_NUMPROC:?} == 20 ]]
+out="runs.$LSB_JOBID"
+mkdir "$out"
+printf 'mode=%s job=%s host=%s\n' "${MODE:?}" "$LSB_JOBID" "$(hostname -f)" | tee "$out/allocation.txt"
+awk '/^(Cpus|Mems)_allowed_list:/' /proc/self/status >> "$out/allocation.txt"
+lscpu -e >> "$out/allocation.txt"
+"$CXX" --version | head -1
+
+october=$HOME/proj/results/polus/optimization_ab/2026-10-23_14-51-36/bin/wave_solver_optimized
+december=$HOME/wave-task1-o3.dgp7ht2R/campaign/bin/wave_solver_optimized
+printf '%s  %s\n' \
+    e81d4b7caff79f107be6a656ea7b38ee6324a29a2d1198f66d6503a7858d445b "$october" \
+    5a3c1ca9cf01c96d39f37283d525b1947b9207c1c68bd8ccad1a5faef4006c5f "$december" | sha256sum -c
+sha256sum -c builds.sha256
+
+case "$MODE" in
+    diagnose)
+        variants=(october december current)
+        cases=(1:cores 20:cores)
+        if taskset -c 0 true; then cases+=('1:{0}'); else echo 'CPU 0 unavailable'; fi
+        ;;
+    flags)
+        variants=(october current october-flags december-flags tune-only cpu-only)
+        cases=(1:cores)
+        ;;
+    final)
+        variants=(october "${CANDIDATE:?}")
+        cases=("1:${PLACES_1:-cores}" "20:${PLACES_20:-cores}")
+        ;;
+    *) exit 2 ;;
+esac
+for variant in "${variants[@]}"; do
+    case "$variant" in
+        october) solver=$october ;;
+        december) solver=$december ;;
+        *) solver=$PWD/builds/$variant/wave_solver_opt ;;
+    esac
+    sha256sum "$solver" >> "$out/binaries.sha256"
+    ldd "$solver" > "$out/$variant.ldd"
+done
+printf 'variant,threads,places,rep,solve_s,process_s,error\n' > "$out/runs.csv"
+for setting in "${cases[@]}"; do
+    threads=${setting%%:*}
+    places=${setting#*:}
+    export OMP_NUM_THREADS=$threads OMP_PLACES=$places
+    for rep in 1 2 3 4 5; do
+        for (( j=0; j<${#variants[@]}; j++ )); do
+            case_index=$j
+            if (( rep % 2 == 0 )); then case_index=$((${#variants[@]} - 1 - j)); fi
+            variant=${variants[case_index]}
+            case "$variant" in
+                october) solver=$october ;;
+                december) solver=$december ;;
+                *) solver=$PWD/builds/$variant/wave_solver_opt ;;
+            esac
+            prefix="$out/${variant}.t$threads.$places.r$rep"
+            TIMEFORMAT='%3R'
+            { time "$solver" --n 512 --lx 1 --ly 1 --lz 1 \
+                --time 0.011276372445109879 --steps 20 --threads "$threads" \
+                > "$prefix.stdout" 2> "$prefix.stderr"; } 2> "$prefix.time" &
+            timer=$!
+            sleep 0.5
+            pid=$(cat "/proc/$timer/task/$timer/children" 2>/dev/null || true)
+            pid=${pid%% *}
+            if [[ -n $pid ]]; then
+                awk '/^Cpus_allowed_list:/ {print FILENAME, $2}' /proc/"$pid"/task/*/status \
+                    > "$prefix.affinity" 2>/dev/null || true
+            fi
+            wait "$timer"
+            result=$(awk -F= -v p="$threads" '
+                $1 == "openmp_threads" { team = ($2 == p) }
+                $1 == "n" { grid = ($2 == 512) }
+                $1 == "time_steps" { steps = ($2 == 20) }
+                $1 == "physical_final_time" { physical = ($2 == 0.011276372445109879) }
+                $1 == "solve_wall_seconds" { solve = $2 }
+                $1 == "max_absolute_error" { error = $2 }
+                END {
+                    if (!(team && grid && steps && physical && solve > 0 &&
+                          error > 4.42689e-9 && error < 4.42692e-9)) exit 1
+                    print solve "," error
+                }
+            ' "$prefix.stdout")
+            [[ -s "$prefix.affinity" || -s "$prefix.stderr" ]]
+            process=$(cat "$prefix.time")
+            line="$variant,$threads,$places,$rep,${result%,*},$process,${result#*,}"
+            printf '%s\n' "$line" | tee -a "$out/runs.csv"
+        done
+    done
+done
+if [[ $MODE == final ]]; then
+    make -C "${TEST_SOURCE:-current}" -j2 BUILD_DIR="$PWD/builds/$CANDIDATE" \
+        PYTHON=/polusfs/modules/anaconda/anaconda3-2023.03/bin/python3 CXXFLAGS="${FINAL_FLAGS:?}" test-optimized > "$out/test-optimized.log" 2>&1
+    tail -14 "$out/test-optimized.log"
+fi

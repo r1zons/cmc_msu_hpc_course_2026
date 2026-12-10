@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#BSUB -q short
+#BSUB -n 1
+#BSUB -W 00:05
+#BSUB -gpu "num=1:mode=exclusive_process"
+#BSUB -J wave-cuda-smoke
+
+set -euo pipefail
+export LC_ALL=C
+solver=${WAVE_CUDA_SOLVER:-./build/wave_solver_cuda}
+python=${PYTHON:-python3}
+test -x "$solver"
+printf 'host=%s\ncuda_visible_devices=%s\n' "$(hostname -f)" "${CUDA_VISIBLE_DEVICES:?no GPU allocation}"
+[[ $CUDA_VISIBLE_DEVICES != *,* ]]
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+"$solver" --n 2 --lx 1 --ly 1 --lz 1 --time 0.01 --steps 1 --verify --timings
+"$solver" --n 17 --lx 1 --ly 1.4 --lz 1.8 --time 0.08 --steps 7 --verify
+"$python" tests/test_cuda_steps.py "$solver"
+if "$solver" --n 17 --lx 1 --ly 1 --lz 1 --time 1 --steps 1; then
+    echo 'unstable problem was accepted' >&2
+    exit 1
+fi
+final_time=$(awk 'BEGIN {printf "%.17g", 10/(128*sqrt(3))}')
+"$solver" --n 128 --lx 1 --ly 1 --lz 1 --time "$final_time" --steps 20 --verify
+"$python" tests/test_timing_overhead.py 3 "$solver" \
+    --n 128 --lx 1 --ly 1 --lz 1 --time "$final_time" --steps 20
+echo 'CUDA smoke passed'

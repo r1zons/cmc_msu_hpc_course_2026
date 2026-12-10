@@ -91,7 +91,7 @@ No artificial wall-clock time limit and no auto-selection of `K` to meet a deadl
 
 - C++17, standard library, OpenMP only; no third-party dependencies, no MPI, no CUDA.
 - Use a flat contiguous storage structure of `double` for each temporal layer.
-- Begin with three layer arrays (`previous`, `current`, `next`); rotate their roles without copying full arrays.
+- Store two complete layers. Compute the first step into the second layer. For each later step read neighbors from the current layer, overwrite the previous value at the same grid point, and swap the layers.
 - Treat spatial boundaries as identically zero for every layer.
 - Separate: configuration/validation; mathematical reference; grid and memory; time-stepping; error measurement; output.
 - Prefer simple structs and free functions. Avoid unnecessary inheritance, templates, backend abstractions, frameworks, and preemptive MPI/CUDA code.

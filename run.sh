@@ -3,16 +3,16 @@ set -eo pipefail
 
 usage() {
     printf '%s\n' 'Usage: ./run.sh mpi|hybrid [--ranks P] [--threads T] [--n N] [--length 1|pi]' \
-        '               [--dims PxXPyXPz] [--steps K] [--cfl F] [--verify] [--dry-run]' \
+        '               [--dims PxXPyXPz] [--steps K] [--cfl F] [--verify] [--timings] [--dry-run]' \
         'Defaults: N=128, L=1, K=20, CFL=0.5, P=1, T=1 (mpi) or 4 (hybrid).' \
-        'Optional environment: MPIEXEC, MPI_SOLVER, MPI_HOSTFILE; run inside an allocation.'
+        'Optional environment: MPIEXEC, MPI_SOLVER, WAVE_MPI_BIN_DIR, MPI_HOSTFILE.'
 }
 
 mode=${1:-help}
 case $mode in
     help|--help|-h) usage; exit ;;
-    mpi) threads=1 ;;
-    hybrid) threads=4 ;;
+    mpi) threads=1; binary=wave_solver_mpi_pure ;;
+    hybrid) threads=4; binary=wave_solver_mpi ;;
     *) usage >&2; exit 2 ;;
 esac
 shift
@@ -22,7 +22,7 @@ args=()
 while (($#)); do
     case $1 in
         --help|-h) usage; exit ;;
-        --verify) args+=("$1"); shift ;;
+        --verify|--timings) args+=("$1"); shift ;;
         --dry-run) dry=true; shift ;;
         --ranks|--threads|--length|--n|--dims|--lx|--ly|--lz|--steps|--cfl|--time)
             (($# >= 2)) || { echo "missing value for $1" >&2; exit 2; }
@@ -49,10 +49,13 @@ map=slot
 [[ $threads == 1 ]] || map=slot:PE=$threads
 map=${MPI_MAP_BY:-$map}
 launcher=("${MPIEXEC:-mpirun}" -np "$ranks" --nooversubscribe --map-by "$map" --bind-to core)
+if [[ ${WAVE_POLUS_UCX_RC:-0} == 1 ]]; then
+    launcher+=(--mca pml ucx -x UCX_TLS -x UCX_NET_DEVICES)
+fi
 if [[ ${MPI_REPORT_BINDINGS:-0} == 1 ]]; then launcher+=(--report-bindings); fi
 if [[ -n ${MPI_HOSTFILE:-} ]]; then launcher+=(--hostfile "$MPI_HOSTFILE"); fi
 root=$(cd "$(dirname "$0")" && pwd -P)
-command=("${launcher[@]}" "${MPI_SOLVER:-$root/build/wave_solver_mpi}"
+command=("${launcher[@]}" "${MPI_SOLVER:-${WAVE_MPI_BIN_DIR:-$root/build}/$binary}"
     --threads "$threads" --lx "$length" --ly "$length" --lz "$length" "${args[@]}")
 if $dry; then printf '%q ' "${command[@]}"; printf '\n'; exit; fi
 if [[ -n ${LSB_JOBID:-} ]]; then

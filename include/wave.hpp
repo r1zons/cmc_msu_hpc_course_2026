@@ -1,7 +1,10 @@
 #ifndef WAVE_HPP
 #define WAVE_HPP
 
+#include "wave_timing.hpp"
+
 #include <cstddef>
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -32,13 +35,27 @@ struct Result {
     int effective_threads = 0;
 };
 
+struct StepVerification {
+    std::vector<double> errors;
+    double elapsed_seconds = 0.0;
+};
+
 // Returns an empty string when the configuration is valid.
 std::string validate_config(const Config& config);
 Grid make_grid(const Config& config);
 double exact_solution(double x, double y, double z, double time,
                       const Config& config);
-Result solve(const Config& config);
+std::vector<double> sine_axis(std::size_t count, double spacing, double length,
+                              std::size_t offset = 0);
+Result solve(const Config& config, StepVerification* verification = nullptr,
+             Timing* times = nullptr);
 double max_absolute_error(const Result& result, const Config& config);
+double max_absolute_error(const Grid& grid, const double* layer,
+                          const Config& config);
+void verify_step(StepVerification& verification, const Config& config,
+                 const Grid& grid, const double* layer, std::size_t step);
+void write_step_verification(std::ostream& out,
+                             const StepVerification& verification);
 std::size_t index(const Grid& grid, std::size_t i, std::size_t j,
                   std::size_t k);
 

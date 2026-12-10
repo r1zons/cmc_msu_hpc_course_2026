@@ -13,3 +13,6 @@ POLUS_FULL_V1_HOST=polus-c4-ib.bmc.hpc.cs.msu.ru
 # `bqueues -l short` before submission and adjust the walltime here if needed.
 POLUS_FULL_V1_QUEUE=short
 POLUS_FULL_V1_WALLTIME=00:10
+# Campaign placement assumption from the verified 2 x 16-slot strategy.
+# Confirm current host/queue capacity before preparing a Polus campaign.
+POLUS_MPI_SLOTS_PER_NODE=16

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+#BSUB -q short
+#BSUB -W 00:05
+
+set -eo pipefail
+export LC_ALL=C
+if ! type module >/dev/null 2>&1; then
+    source /etc/profile.d/modules.sh
+fi
+module load OpenMPI/4.0.2
+: "${WAVE_MPI_CUDA_SOLVER:?set to an absolute path}"
+: "${WAVE_RANKS_PER_NODE:?set ranks per node}"
+printf 'hosts=%s\n' "${LSB_MCPU_HOSTS:?}"
+awk -v per_node="$WAVE_RANKS_PER_NODE" -v total="$LSB_DJOB_NUMPROC" '
+    NF % 2 {exit 1}
+    {for (i=1; i<=NF; i+=2) {
+        if ($(i+1) != per_node || seen[$i]++) exit 1
+        slots += $(i+1)
+    }}
+    END {if (slots != total) exit 1}
+' <<< "$LSB_MCPU_HOSTS"
+nvidia-smi --query-gpu=name,pci.bus_id,driver_version --format=csv
+
+launcher=(mpirun -np "$LSB_DJOB_NUMPROC" --map-by ppr:"$WAVE_RANKS_PER_NODE":node --bind-to core)
+if ((LSB_DJOB_NUMPROC > WAVE_RANKS_PER_NODE)); then
+    launcher+=(--mca pml ucx -x UCX_TLS=rc,self -x UCX_NET_DEVICES=mlx5_0:1)
+fi
+
+run() {
+    local dims=$1 steps=$2
+    shift 2
+    "${launcher[@]}" \
+        "$WAVE_MPI_CUDA_SOLVER" --n 8 --lx 1 --ly 1.4 --lz 1.8 \
+        --dims "$dims" --steps "$steps" --verify-reference --timings "$@"
+}
+
+if [[ $LSB_DJOB_NUMPROC == 1 ]]; then
+    run 1x1x1 1 --time 0.01
+    run 1x1x1 7 --time 0.08
+elif [[ $LSB_DJOB_NUMPROC == 2 ]]; then
+    for dims in 2x1x1 1x2x1 1x1x2; do
+        run "$dims" 1 --time 0.01
+        run "$dims" 7 --time 0.08
+    done
+else
+    run "${WAVE_MPI_CUDA_DIMS:?set decomposition}" 1 --time 0.01
+    run "$WAVE_MPI_CUDA_DIMS" 7 --time 0.08
+fi
+
+if [[ $LSB_DJOB_NUMPROC == 1 || $LSB_DJOB_NUMPROC == 2 ]]; then
+    "${PYTHON:-python3}" tests/test_cuda_steps.py \
+        "${launcher[@]}" "$WAVE_MPI_CUDA_SOLVER" --dims "${LSB_DJOB_NUMPROC}x1x1"
+    "${PYTHON:-python3}" tests/test_timing_overhead.py 3 \
+        "${launcher[@]}" "$WAVE_MPI_CUDA_SOLVER" \
+        --n 128 --lx 1 --ly 1 --lz 1 --steps 20 --cfl 0.5 \
+        --dims "${LSB_DJOB_NUMPROC}x1x1"
+fi
+
+if [[ ${WAVE_PROFILE_GPU:-0} == 1 ]]; then
+    profiler=${NVPROF:-/usr/local/cuda-10.2/bin/nvprof}
+    if [[ -x $profiler ]] && "${launcher[@]}" "$profiler" --print-gpu-trace \
+          --print-api-trace --log-file "gpu-trace.${LSB_JOBID}.%p.log" \
+          "$WAVE_MPI_CUDA_SOLVER" --n 8 --steps 7 --time 0.08 \
+          --dims "${LSB_DJOB_NUMPROC}x1x1"; then
+        printf 'gpu_trace=written\n'
+    else
+        printf 'gpu_trace=unavailable\n'
+    fi
+fi
