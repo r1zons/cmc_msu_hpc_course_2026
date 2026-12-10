@@ -1,0 +1,39 @@
+2026-12-10T12:30:04Z
+polus-c3-ib.bmc.hpc.cs.msu.ru
+LSB_DJOB_NUMPROC=40
+LSB_HOSTS=polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru
+LSB_JOBID=1653135
+LSB_MCPU_HOSTS=polus-c3-ib.bmc.hpc.cs.msu.ru 20 polus-c4-ib.bmc.hpc.cs.msu.ru 20 
+LSB_QUEUE=short
+OMPI_MCA_pml=ucx
+UCX_NET_DEVICES=mlx5_0:1
+UCX_TLS=rc,self
+
+Job <1653135>, Job Name <wave-cpu-pair>, User <edu-cmc-skmodel26-623-05>, Proje
+                     ct <default>, Status <PEND>, Queue <short>, Command <bash 
+                     /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/w
+                     ave-cpu-scaling.0xoah1/series.lsf pair>
+Thu Dec 10 15:26:47: Submitted from host <polus-ib.bmc.hpc.cs.msu.ru>, CWD <$HO
+                     ME/wave-cpu-scaling.0xoah1>, Output File (overwrite) </hom
+                     e_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-
+                     cpu-scaling.0xoah1/lsf.1653135.out>, Error File (overwrite
+                     ) </home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-0
+                     5/wave-cpu-scaling.0xoah1/lsf.1653135.err>, Exclusive Exec
+                     ution, 40 Task(s), Requested Resources <span[ptile=20]>, S
+                     pecified Hosts <polus-c4-ib.bmc.hpc.cs.msu.ru>, <polus-c3-
+                     ib.bmc.hpc.cs.msu.ru>;
+ PENDING REASONS:
+ Not enough hosts to meet the job's spanning requirement: 1 host;
+
+ RUNLIMIT                
+ 7.0 min
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] span[ptile=20]
+ Effective: -
+

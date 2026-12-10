@@ -1,0 +1,75 @@
+###############################################################
+#               Welcome to MSU Compute Cluster                # 
+#        All connections are monitored and recorded           #
+#  Disconnect IMMEDIATELY if you are not an authorized user!  #
+###############################################################
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+/bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+REMOTE=/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-cpu-scaling.0xoah1
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+powerpc64le-conda-linux-gnu-c++ (conda-forge gcc 13.4.0-20) 13.4.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/bin/powerpc64le-conda-linux-gnu-c++ -I/polusfs/soft/ompi4.0.2/include -pthread -Wl,-rpath -Wl,/polusfs/soft/ompi4.0.2/lib -Wl,--enable-new-dtags -L/polusfs/soft/ompi4.0.2/lib -lmpi
+Open MPI v4.0.2
+
+http://www.open-mpi.org/community/help/
+                 MCA pml: ucx (MCA v2.1.0, API v2.0.0, Component v4.0.2)
+make: Entering directory `/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-cpu-scaling.0xoah1/source'
+mkdir -p /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-cpu-scaling.0xoah1/bin
+mpicxx -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic"' src/wave_mpi.cpp src/wave.cpp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-cpu-scaling.0xoah1/bin/wave_solver_mpi_pure
+mpicxx -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp"' src/wave_mpi.cpp src/wave.cpp  -fopenmp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-cpu-scaling.0xoah1/bin/wave_solver_mpi
+/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/bin/powerpc64le-conda-linux-gnu-c++ -Iinclude  -std=c++17 -O3 -Wall -Wextra -Wpedantic -DWAVE_BUILD_FLAGS='"-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp"' src/main_optimized.cpp src/wave_optimized.cpp src/wave.cpp  -fopenmp  -o /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-cpu-scaling.0xoah1/bin/wave_solver_opt
+make: Leaving directory `/polusfs/home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-cpu-scaling.0xoah1/source'
+binary=bin/wave_solver_mpi_pure
+build_compiler=13.4.0
+build_flags=-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic
+	linux-vdso64.so.1 =>  (0x0000100000000000)
+	libmpi.so.40 => /polusfs/soft/ompi4.0.2/lib/libmpi.so.40 (0x0000100000050000)
+	libstdc++.so.6 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libstdc++.so.6 (0x00001000001c0000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000100000560000)
+	libgcc_s.so.1 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libgcc_s.so.1 (0x0000100000650000)
+	libpthread.so.0 => /lib64/libpthread.so.0 (0x0000100000690000)
+	libc.so.6 => /lib64/libc.so.6 (0x00001000006d0000)
+	libopen-rte.so.40 => /polusfs/soft/ompi4.0.2/lib/libopen-rte.so.40 (0x00001000008c0000)
+	libopen-pal.so.40 => /polusfs/soft/ompi4.0.2/lib/libopen-pal.so.40 (0x00001000009c0000)
+	libdl.so.2 => /lib64/libdl.so.2 (0x0000100000b00000)
+	librt.so.1 => /lib64/librt.so.1 (0x0000100000b30000)
+	libutil.so.1 => /lib64/libutil.so.1 (0x0000100000b60000)
+	libz.so.1 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libz.so.1 (0x0000100000b90000)
+	/lib64/ld64.so.2 (0x000000005b8b0000)
+binary=bin/wave_solver_mpi
+build_compiler=13.4.0
+build_flags=-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp
+	linux-vdso64.so.1 =>  (0x0000100000000000)
+	libmpi.so.40 => /polusfs/soft/ompi4.0.2/lib/libmpi.so.40 (0x0000100000050000)
+	libstdc++.so.6 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libstdc++.so.6 (0x00001000001c0000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000100000560000)
+	libgomp.so.1 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libgomp.so.1 (0x0000100000650000)
+	libgcc_s.so.1 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libgcc_s.so.1 (0x00001000006e0000)
+	libpthread.so.0 => /lib64/libpthread.so.0 (0x0000100000720000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000100000760000)
+	libopen-rte.so.40 => /polusfs/soft/ompi4.0.2/lib/libopen-rte.so.40 (0x0000100000950000)
+	libopen-pal.so.40 => /polusfs/soft/ompi4.0.2/lib/libopen-pal.so.40 (0x0000100000a50000)
+	libdl.so.2 => /lib64/libdl.so.2 (0x0000100000b90000)
+	librt.so.1 => /lib64/librt.so.1 (0x0000100000bc0000)
+	libutil.so.1 => /lib64/libutil.so.1 (0x0000100000bf0000)
+	libz.so.1 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libz.so.1 (0x0000100000c20000)
+	/lib64/ld64.so.2 (0x0000000058570000)
+binary=bin/wave_solver_opt
+build_compiler=13.4.0
+build_flags=-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic -fopenmp
+	linux-vdso64.so.1 =>  (0x0000100000000000)
+	libstdc++.so.6 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libstdc++.so.6 (0x0000100000050000)
+	libm.so.6 => /lib64/libm.so.6 (0x00001000003f0000)
+	libgomp.so.1 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libgomp.so.1 (0x00001000004e0000)
+	libgcc_s.so.1 => /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/.conda/envs/wave-cpp17/lib/libgcc_s.so.1 (0x0000100000570000)
+	libpthread.so.0 => /lib64/libpthread.so.0 (0x00001000005b0000)
+	libc.so.6 => /lib64/libc.so.6 (0x00001000005f0000)
+	libdl.so.2 => /lib64/libdl.so.2 (0x00001000007e0000)
+	/lib64/ld64.so.2 (0x000000005b780000)
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+Job <1653134> is submitted to queue <short>.
+Job <1653135> is submitted to queue <short>.
