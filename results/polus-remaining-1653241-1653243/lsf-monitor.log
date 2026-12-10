@@ -1,0 +1,36 @@
+1653241 PEND
+1653242 EXIT
+job.1653242/raw.csv Counter({('phase', '1'): 3, ('phase', '0'): 1}) [('1', 'phase', '(set(), [[0, 1]])')]
+ PENDING REASONS:
+ Not enough hosts to meet the job's spanning requirement: 1 host;
+
+1653241 PEND
+1653242 EXIT
+1653243 DONE
+ PENDING REASONS:
+ Not enough hosts to meet the job's spanning requirement: 1 host;
+
+HOST_NAME          STATUS          JL/U    MAX  NJOBS    RUN  SSUSP  USUSP    RSV 
+polus-c1-ib.bmc.hpc.cs.msu.ru unavail         -      1      0      0      0      0      0
+polus-c2-ib.bmc.hpc.cs.msu.ru ok              -     20      0      0      0      0      0
+polus-c3-ib.bmc.hpc.cs.msu.ru closed_Excl     -     20     20     20      0      0      0
+polus-c4-ib.bmc.hpc.cs.msu.ru ok              -     20      0      0      0      0      0
+polus-ib.bmc.hpc.cs.msu.ru ok              -     19      0      0      0      0      0
+job.1653242/raw.csv Counter({('phase', '1'): 3, ('phase', '0'): 1}) [('1', 'phase', '(set(), [[0, 1]])')]
+job.1653243/raw.csv Counter({('phase', '1'): 1}) []
+2026-12-10T13:33:59Z
+1653241 RUN
+HOST_NAME          STATUS          JL/U    MAX  NJOBS    RUN  SSUSP  USUSP    RSV 
+polus-c1-ib.bmc.hpc.cs.msu.ru unavail         -      1      0      0      0      0      0
+polus-c2-ib.bmc.hpc.cs.msu.ru ok              -     20      0      0      0      0      0
+polus-c3-ib.bmc.hpc.cs.msu.ru closed_Excl     -     20     16     16      0      0      0
+polus-c4-ib.bmc.hpc.cs.msu.ru closed_Excl     -     20     16     16      0      0      0
+polus-ib.bmc.hpc.cs.msu.ru ok              -     19      0      0      0      0      0
+2026-12-10T13:34:46Z
+1653241 DONE
+HOST_NAME          STATUS          JL/U    MAX  NJOBS    RUN  SSUSP  USUSP    RSV 
+polus-c1-ib.bmc.hpc.cs.msu.ru unavail         -      1      0      0      0      0      0
+polus-c2-ib.bmc.hpc.cs.msu.ru ok              -     20      0      0      0      0      0
+polus-c3-ib.bmc.hpc.cs.msu.ru ok              -     20      0      0      0      0      0
+polus-c4-ib.bmc.hpc.cs.msu.ru ok              -     20      0      0      0      0      0
+polus-ib.bmc.hpc.cs.msu.ru ok              -     19      0      0      0      0      0

@@ -1,0 +1,11 @@
+###############################################################
+#               Welcome to MSU Compute Cluster                # 
+#        All connections are monitored and recorded           #
+#  Disconnect IMMEDIATELY if you are not an authorized user!  #
+###############################################################
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+/bin/sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+Job <1653243> is submitted to queue <short>.
+1653241 PEND
+1653242 EXIT

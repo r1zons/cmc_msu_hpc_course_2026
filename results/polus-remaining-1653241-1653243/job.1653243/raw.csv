@@ -1,0 +1,2 @@
+job_id,sequence,stage,round,config,n,length,steps,final_time,tau,ranks,threads,dims,hosts,binary,sha256,solve_seconds,full_seconds,max_error,started_utc,finished_utc,exit_status,valid,reason,stdout,stderr
+1653243,1,phase,1,1,512,1,20,0.011276372445109879,0.00056381862225549399,1,1,,polus-c4-ib.bmc.hpc.cs.msu.ru,wave_solver_opt,e4f296bf9aa5565ef80b9362674defd795482c68b4333518e9be6a4a280ef6f6,9.589677015319467,18.284688595,4.426901289988905e-09,2026-12-10T13:30:29.473726+00:00,2026-12-10T13:30:47.765758+00:00,0,1,,phase-1-1-512-1.stdout,phase-1-1-512-1.stderr

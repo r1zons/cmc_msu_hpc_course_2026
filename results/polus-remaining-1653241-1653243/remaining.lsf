@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -eo pipefail
+cd "$(dirname "$0")"
+source environment.sh
+export OMPI_MCA_pml=ucx UCX_TLS=rc,self UCX_NET_DEVICES=mlx5_0:1
+unset UCX_LOG_LEVEL UCX_LOG_FILE OMPI_MCA_pml_base_verbose
+: "${LSB_JOBID:?LSF job required}"
+mkdir "job.$LSB_JOBID"
+{
+    date -u +%FT%TZ
+    hostname
+    env | sort | sed -n -E '/^(LSB_(JOBID|MCPU_HOSTS|HOSTS|DJOB_NUMPROC|QUEUE)|UCX_(TLS|NET_DEVICES)|OMPI_MCA_pml)=/p'
+    bjobs -l "$LSB_JOBID"
+} > "job.$LSB_JOBID/allocation.txt" 2>&1
+(cd bin && sha256sum -c ../binary.sha256)
+exec "$PYTHON" remaining.py "$@"

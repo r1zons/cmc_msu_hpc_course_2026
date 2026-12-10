@@ -1,0 +1,14 @@
+n=512
+node_count=135005697
+lx=1
+ly=1
+lz=1
+physical_final_time=0.011276372445109879
+time_steps=20
+tau=0.00056381862225549399
+openmp_threads=1
+solve_wall_seconds=30.46707159280777
+max_absolute_error=4.4268732013463818e-09
+build_compiler=13.4.0
+build_flags=-Iinclude -std=c++17 -O3 -Wall -Wextra -Wpedantic
+full_run_seconds=39.476764535999997

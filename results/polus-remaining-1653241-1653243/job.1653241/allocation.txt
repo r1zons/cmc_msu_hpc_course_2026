@@ -1,0 +1,39 @@
+2026-12-10T13:32:58Z
+polus-c4-ib.bmc.hpc.cs.msu.ru
+LSB_DJOB_NUMPROC=32
+LSB_HOSTS=polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru polus-c3-ib.bmc.hpc.cs.msu.ru
+LSB_JOBID=1653241
+LSB_MCPU_HOSTS=polus-c4-ib.bmc.hpc.cs.msu.ru 16 polus-c3-ib.bmc.hpc.cs.msu.ru 16 
+LSB_QUEUE=short
+OMPI_MCA_pml=ucx
+UCX_NET_DEVICES=mlx5_0:1
+UCX_TLS=rc,self
+
+Job <1653241>, Job Name <wave-remaining-pair>, User <edu-cmc-skmodel26-623-05>,
+                     Project <default>, Status <PEND>, Queue <short>, Command <
+                     bash /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623
+                     -05/wave-remaining.irncLg/remaining.lsf pair>
+Thu Dec 10 16:26:31: Submitted from host <polus-ib.bmc.hpc.cs.msu.ru>, CWD <$HO
+                     ME/wave-remaining.irncLg>, Output File (overwrite) </home_
+                     edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-re
+                     maining.irncLg/lsf.1653241.out>, Error File (overwrite) </
+                     home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wa
+                     ve-remaining.irncLg/lsf.1653241.err>, Exclusive Execution,
+                      32 Task(s), Requested Resources <span[ptile=16]>, Specifi
+                     ed Hosts <polus-c4-ib.bmc.hpc.cs.msu.ru>, <polus-c3-ib.bmc
+                     .hpc.cs.msu.ru>;
+ PENDING REASONS:
+ Not enough hosts to meet the job's spanning requirement: 1 host;
+
+ RUNLIMIT                
+ 5.0 min
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] span[ptile=16]
+ Effective: -
+

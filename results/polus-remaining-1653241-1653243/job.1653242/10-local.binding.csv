@@ -1,0 +1,11 @@
+host,thread,socket,core,cpus
+polus-c4-ib,0,0,8,"[0, 1]"
+polus-c4-ib,1,0,16,"[8, 9]"
+polus-c4-ib,2,0,24,"[16, 17]"
+polus-c4-ib,3,0,32,"[24, 25]"
+polus-c4-ib,4,0,40,"[32, 33]"
+polus-c4-ib,5,0,48,"[40, 41]"
+polus-c4-ib,6,0,72,"[48, 49]"
+polus-c4-ib,7,0,80,"[56, 57]"
+polus-c4-ib,8,0,96,"[64, 65]"
+polus-c4-ib,9,0,112,"[72, 73]"

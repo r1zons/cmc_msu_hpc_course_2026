@@ -1,0 +1,38 @@
+2026-12-10T13:26:33Z
+polus-c4-ib.bmc.hpc.cs.msu.ru
+LSB_DJOB_NUMPROC=20
+LSB_HOSTS=polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru polus-c4-ib.bmc.hpc.cs.msu.ru
+LSB_JOBID=1653242
+LSB_MCPU_HOSTS=polus-c4-ib.bmc.hpc.cs.msu.ru 20 
+LSB_QUEUE=short
+OMPI_MCA_pml=ucx
+UCX_NET_DEVICES=mlx5_0:1
+UCX_TLS=rc,self
+
+Job <1653242>, Job Name <wave-remaining-phases>, User <edu-cmc-skmodel26-623-05
+                     >, Project <default>, Status <PEND>, Queue <short>, Comman
+                     d <bash /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-
+                     623-05/wave-remaining.irncLg/remaining.lsf phases>
+Thu Dec 10 16:26:31: Submitted from host <polus-ib.bmc.hpc.cs.msu.ru>, CWD <$HO
+                     ME/wave-remaining.irncLg>, Output File (overwrite) </home_
+                     edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-re
+                     maining.irncLg/lsf.1653242.out>, Error File (overwrite) </
+                     home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wa
+                     ve-remaining.irncLg/lsf.1653242.err>, Exclusive Execution,
+                      20 Task(s), Requested Resources <span[ptile=20]>, Specifi
+                     ed Hosts <polus-c4-ib.bmc.hpc.cs.msu.ru>;
+ PENDING REASONS:
+ New job is waiting for scheduling;
+
+ RUNLIMIT                
+ 5.0 min of polus-ib.bmc.hpc.cs.msu.ru
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: -
+ Effective: -
+

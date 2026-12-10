@@ -1,0 +1,60 @@
+
+Job <1653242>, Job Name <wave-remaining-phases>, User <edu-cmc-skmodel26-623-05
+                     >, Project <default>, Status <EXIT>, Queue <short>, Comman
+                     d <bash /home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-
+                     623-05/wave-remaining.irncLg/remaining.lsf phases>, Share 
+                     group charged </edu-cmc-skmodel26-623-05>
+Thu Dec 10 16:26:31: Submitted from host <polus-ib.bmc.hpc.cs.msu.ru>, CWD <$HO
+                     ME/wave-remaining.irncLg>, Output File (overwrite) </home_
+                     edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wave-re
+                     maining.irncLg/lsf.1653242.out>, Error File (overwrite) </
+                     home_edu/edu-cmc-skmodel26-623/edu-cmc-skmodel26-623-05/wa
+                     ve-remaining.irncLg/lsf.1653242.err>, Exclusive Execution,
+                      20 Task(s), Requested Resources <span[ptile=20]>, Specifi
+                     ed Hosts <polus-c4-ib.bmc.hpc.cs.msu.ru>;
+Thu Dec 10 16:26:32: Started 20 Task(s) on Host(s) <polus-c4-ib.bmc.hpc.cs.msu.
+                     ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.c
+                     s.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc
+                     .hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-
+                     ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <pol
+                     us-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru
+                     > <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.
+                     msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.h
+                     pc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib
+                     .bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus
+                     -c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> 
+                     <polus-c4-ib.bmc.hpc.cs.msu.ru>, Allocated 20 Slot(s) on H
+                     ost(s) <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hp
+                     c.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.
+                     bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-
+                     c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <
+                     polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu
+                     .ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.
+                     cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bm
+                     c.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4
+                     -ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.ru> <po
+                     lus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs.msu.r
+                     u> <polus-c4-ib.bmc.hpc.cs.msu.ru> <polus-c4-ib.bmc.hpc.cs
+                     .msu.ru>, Execution Home </home_edu/edu-cmc-skmodel26-623/
+                     edu-cmc-skmodel26-623-05>, Execution CWD </home_edu/edu-cm
+                     c-skmodel26-623/edu-cmc-skmodel26-623-05/wave-remaining.ir
+                     ncLg>;
+Thu Dec 10 16:26:57: Exited with exit code 2. The CPU time used is 92.6 seconds
+                     .
+Thu Dec 10 16:26:57: Completed <exit>.
+
+ RUNLIMIT                
+ 5.0 min
+
+ MEMORY USAGE:
+ MAX MEM: 2 Gbytes;  AVG MEM: 1.6 Gbytes
+
+ SCHEDULING PARAMETERS:
+           r15s   r1m  r15m   ut      pg    io   ls    it    tmp    swp    mem
+ loadSched   -     -     -     -       -     -    -     -     -      -      -  
+ loadStop    -     -     -     -       -     -    -     -     -      -      -  
+
+ RESOURCE REQUIREMENT DETAILS:
+ Combined: select[type == any] order[r15s:pg] span[ptile=20]
+ Effective: select[type == any] order[r15s:pg] span[ptile=20] 
+
