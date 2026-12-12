@@ -52,6 +52,10 @@ Result solve(const wave::Config& config, wave::StepVerification* verification,
     const wave::Grid grid = wave::make_grid(config);
     setup.stop();
     wave::PhaseTimer allocation(times, wave::allocation);
+    if (verification) {
+        // Keep push_back from allocating inside the OpenMP region.
+        verification->errors.reserve(config.steps);
+    }
     AlignedLayer layer_a(grid.node_count);
     AlignedLayer layer_b(grid.node_count);
     allocation.stop();

@@ -127,13 +127,24 @@ class CampaignTests(unittest.TestCase):
             str(self.root),'--plan'],text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env)
         self.assertEqual(plan.returncode,0,plan.stderr)
         self.assertEqual(len(plan.stdout.splitlines()),540)
-        ids=['mpi-n128-l1-r%d-t1-rep01'%r for r in (1,4,8,16)]
+        ids = ['mpi-n128-l1-r%d-t1-rep01' % r for r in (1, 8, 16)]
+        ids.append('hybrid-n128-l1-r1-t4-rep01')
         done=subprocess.run([sys.executable,str(Path(mc.__file__).with_name('mpi_campaign_submit.py')),
             str(self.root),'--submit-batch','--repetition','1','--ids',','.join(ids),
             '--max-jobs','4','--max-slots','32','--dry-run'],text=True,
             stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env)
         self.assertEqual(done.returncode,0,done.stderr)
         self.assertEqual(done.stdout.count('DRY-RUN bsub'),4)
+        for measurement in ids:
+            job = (self.root / 'jobs' / (measurement + '.lsf')).read_text()
+            mode = measurement.split('-')[0]
+            binary = 'wave_solver_mpi_pure' if mode == 'mpi' else 'wave_solver_mpi'
+            self.assertIn(f'MPI_SOLVER="$CAMPAIGN/bin/{binary}"', job)
+            for assignment in (f"MODE='{mode}'", "N='128'", "LENGTH='1.0'"):
+                self.assertIn(assignment, job.split())
+            command = ' '.join(job.replace('\\\n', ' ').split())
+            self.assertIn('bash run.sh "$MODE" --ranks "$RANKS" --threads "$THREADS"', command)
+            self.assertIn('--length "$LENGTH" --steps "$STEPS" --cfl "$CFL" --dims "$DIMS"', command)
         self.assertFalse(marker.exists())
         env['POLUS_SUBMISSION_HOST']='1'
         refused=subprocess.run([sys.executable,str(Path(mc.__file__).with_name('mpi_campaign_submit.py')),

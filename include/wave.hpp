@@ -54,6 +54,8 @@ double max_absolute_error(const Grid& grid, const double* layer,
                           const Config& config);
 void verify_step(StepVerification& verification, const Config& config,
                  const Grid& grid, const double* layer, std::size_t step);
+// Rejects nonfinite final or step errors after parallel work has finished.
+void check_errors(double final_error, const StepVerification& verification);
 void write_step_verification(std::ostream& out,
                              const StepVerification& verification);
 std::size_t index(const Grid& grid, std::size_t i, std::size_t j,

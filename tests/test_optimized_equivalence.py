@@ -28,8 +28,12 @@ def main() -> int:
             for threads in (1, 4):
                 baseline = run(sys.argv[1], n, length, threads)
                 optimized = run(sys.argv[2], n, length, threads)
+                if "solver_variant" in baseline or optimized.get("solver_variant") != "optimized_v2":
+                    raise AssertionError("expected the original and optimized OpenMP binaries")
                 baseline_error = float(baseline["max_absolute_error"])
                 optimized_error = float(optimized["max_absolute_error"])
+                if not (math.isfinite(baseline_error) and math.isfinite(optimized_error)):
+                    raise AssertionError("nonfinite error in the OpenMP comparison")
                 tolerance = max(1.0e-13, 1.0e-7 * baseline_error)
                 if abs(baseline_error - optimized_error) > tolerance:
                     raise AssertionError(

@@ -2,18 +2,19 @@
 
 #include "wave_build.hpp"
 #include "wave_cart.hpp"
+#include "wave_cli.hpp"
 #ifdef _OPENMP
 #include <omp.h>
 #endif
 
 #include <algorithm>
 #include <array>
-#include <charconv>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -24,22 +25,9 @@ namespace {
 constexpr double pi = 3.14159265358979323846;
 using wave::Axes;
 
-int positive(const std::string& s) {
-    int n = 0;
-    const auto end = s.data() + s.size();
-    const auto result = std::from_chars(s.data(), end, n);
-    if (result.ec != std::errc{} || result.ptr != end || n < 1)
-        throw std::invalid_argument("expected a positive integer: " + s);
-    return n;
-}
-
-double real(const std::string& s) {
-    std::size_t end = 0;
-    const double x = std::stod(s, &end);
-    if (end != s.size() || !std::isfinite(x) || x <= 0)
-        throw std::invalid_argument("expected a positive finite number: " + s);
-    return x;
-}
+using wave::cli::parse_dimensions;
+using wave::cli::parse_positive_double;
+using wave::cli::parse_positive_int;
 
 struct Options {
     wave::Config config{128, 1, 1, 1, 0, 20, 1};
@@ -55,28 +43,26 @@ Options parse(int argc, char** argv) {
     double cfl = 0.5;
     bool supplied_time = false;
     bool supplied_cfl = false;
+    std::set<std::string> seen;
     for (int a = 1; a < argc; ++a) {
         const std::string key = argv[a];
         if (key == "--help") { o.help = true; return o; }
+        if (!seen.insert(key).second) throw std::invalid_argument("duplicate option: " + key);
         if (key == "--verify") { o.verify = true; continue; }
         if (key == "--timings") { o.detailed = true; continue; }
-        if (++a == argc) throw std::invalid_argument("missing value for " + key);
+        if (++a == argc || std::string(argv[a]).compare(0, 2, "--") == 0)
+            throw std::invalid_argument("missing value for " + key);
         const std::string value = argv[a];
-        if (key == "--n") c.n = positive(value);
-        else if (key == "--lx") c.lx = real(value);
-        else if (key == "--ly") c.ly = real(value);
-        else if (key == "--lz") c.lz = real(value);
-        else if (key == "--steps") c.steps = positive(value);
-        else if (key == "--threads") c.threads = positive(value);
-        else if (key == "--time") { c.final_time = real(value); supplied_time = true; }
-        else if (key == "--cfl") { cfl = real(value); supplied_cfl = true; }
-        else if (key == "--dims") {
-            const auto x = value.find('x');
-            const auto y = x == std::string::npos ? x : value.find('x', x + 1);
-            if (y == std::string::npos) throw std::invalid_argument("expected Px x Py x Pz");
-            o.dims = {positive(value.substr(0, x)), positive(value.substr(x + 1, y - x - 1)),
-                      positive(value.substr(y + 1))};
-        } else throw std::invalid_argument("unknown argument: " + key);
+        if (key == "--n") c.n = parse_positive_int(value, key);
+        else if (key == "--lx") c.lx = parse_positive_double(value, key);
+        else if (key == "--ly") c.ly = parse_positive_double(value, key);
+        else if (key == "--lz") c.lz = parse_positive_double(value, key);
+        else if (key == "--steps") c.steps = parse_positive_int(value, key);
+        else if (key == "--threads") c.threads = parse_positive_int(value, key);
+        else if (key == "--time") { c.final_time = parse_positive_double(value, key); supplied_time = true; }
+        else if (key == "--cfl") { cfl = parse_positive_double(value, key); supplied_cfl = true; }
+        else if (key == "--dims") o.dims = parse_dimensions(value);
+        else throw std::invalid_argument("unknown argument: " + key);
     }
 #ifndef _OPENMP
     if (c.threads != 1) {
