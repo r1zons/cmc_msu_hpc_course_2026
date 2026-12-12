@@ -6,7 +6,7 @@
 #   source ./setup.sh   # build and test; environment also stays in your shell
 
 _wave_setup() {
-    local repo_root config_file conda_init compiler python_executable python_version
+    local repo_root config_file compiler python_executable python_version
 
     repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)" || return 1
     config_file="${repo_root}/scripts/polus/config.sh"
@@ -20,36 +20,8 @@ _wave_setup() {
     # shellcheck source=/dev/null
     source "$config_file" || return 1
 
-    if [[ -z "${POLUS_CONDA_BASE:-}" || -z "${POLUS_CONDA_ENV:-}" ]]; then
-        printf 'setup error: POLUS_CONDA_BASE or POLUS_CONDA_ENV is not set in %s\n' "$config_file" >&2
-        return 1
-    fi
-
-    conda_init="${POLUS_CONDA_BASE}/etc/profile.d/conda.sh"
-    if [[ ! -f "$conda_init" ]]; then
-        printf 'setup error: Conda initialization script not found: %s\n' "$conda_init" >&2
-        return 1
-    fi
-
-    # shellcheck source=/dev/null
-    source "$conda_init" || return 1
-    conda activate "$POLUS_CONDA_ENV" || {
-        printf 'setup error: failed to activate Conda environment %s\n' "$POLUS_CONDA_ENV" >&2
-        return 1
-    }
-
-    if [[ -z "${CONDA_PREFIX:-}" ]]; then
-        printf 'setup error: CONDA_PREFIX is empty after activation\n' >&2
-        return 1
-    fi
-
-    # Avoid duplicating the same path if setup.sh is sourced more than once.
-    case ":${LD_LIBRARY_PATH:-}:" in
-        *":${CONDA_PREFIX}/lib:"*) ;;
-        *) export LD_LIBRARY_PATH="${CONDA_PREFIX}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" ;;
-    esac
-
-    compiler="${CXX:-g++}"
+    polus_cpu_env || return 1
+    compiler=$CXX
     if ! command -v "$compiler" >/dev/null 2>&1; then
         printf 'setup error: C++ compiler not found: %s\n' "$compiler" >&2
         return 1

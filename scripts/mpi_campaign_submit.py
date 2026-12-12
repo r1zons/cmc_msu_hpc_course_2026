@@ -70,8 +70,7 @@ def main():
     hosts=metadata.get('allowed_compute_hosts',[])
     if not isinstance(hosts,list) or any(not isinstance(h,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*',h) for h in hosts) or len(set(hosts))!=len(hosts):
         raise SystemExit('invalid allowed_compute_hosts')
-    use_ib=metadata.get('two_node_transport')=='polus-ucx-rc'
-    if use_ib and len(hosts)!=2:
+    if metadata.get('two_node_transport')=='polus-ucx-rc' and len(hosts)!=2:
         raise SystemExit('the verified UCX profile requires exactly two allowed compute hosts')
     slots_per_node=int(configured['POLUS_MPI_SLOTS_PER_NODE'])
     if slots_per_node!=int(metadata['protocol']['slots_per_node']):
@@ -102,7 +101,6 @@ def main():
         job=root/'jobs'/(r['measurement_id']+'.lsf')
         values=dict(r, campaign=str(root), repo=str(Path(__file__).resolve().parents[1]),
                     slots_per_node=slots_per_node, allowed_compute_hosts=' '.join(hosts),
-                    use_ib=int(use_ib and int(r['expected_nodes'])==2),
                     solver=SOLVERS[r['mode']])
         content=template.read_text()
         for key,value in values.items(): content=content.replace('@'+key+'@',str(value))

@@ -22,7 +22,7 @@ class LaunchTests(unittest.TestCase):
     def launch(self, *args, **overrides):
         env = os.environ.copy()
         for key in ('MPI_SOLVER', 'MPI_MAP_BY', 'MPI_HOSTFILE', 'MPI_REPORT_BINDINGS',
-                    'WAVE_POLUS_UCX_RC', 'WAVE_MPI_BIN_DIR'):
+                    'WAVE_MPI_BIN_DIR'):
             env.pop(key, None)
         env.update(MPIEXEC='/path with spaces/mpirun', WAVE_MPI_BIN_DIR='/frozen/bin')
         env.update(overrides)

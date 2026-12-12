@@ -315,21 +315,7 @@ fail() {
 [[ -r "\$config_file" ]] || fail "campaign configuration is missing: \$config_file"
 # shellcheck source=/dev/null
 source "\$config_file" || fail 'could not read campaign configuration'
-conda_setup=\$POLUS_CONDA_BASE/etc/profile.d/conda.sh
-[[ -r "\$conda_setup" ]] || fail "Conda initialization is missing: \$conda_setup"
-set +u
-source "\$conda_setup"
-conda_status=\$?
-set -u
-((conda_status == 0)) || fail 'could not initialize Conda'
-set +u
-conda activate "\$POLUS_CONDA_ENV"
-conda_status=\$?
-set -u
-((conda_status == 0)) || fail "could not activate Conda environment \$POLUS_CONDA_ENV"
-[[ -n "\${CONDA_PREFIX:-}" && -d "\$CONDA_PREFIX/lib" ]] ||
-    fail 'activated Conda environment has no library directory'
-export LD_LIBRARY_PATH="\$CONDA_PREFIX/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+polus_cpu_env || fail 'could not activate the Polus CPU environment'
 
 [[ -x "\$solver" ]] || fail "campaign solver is missing or not executable: \$solver"
 if command -v sha256sum >/dev/null 2>&1; then

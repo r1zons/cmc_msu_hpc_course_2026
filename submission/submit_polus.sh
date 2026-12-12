@@ -3,7 +3,6 @@
 set -eo pipefail
 export LC_ALL=C
 source environment.sh
-export POLUS_CONDA_BASE=/polusfs/modules/anaconda/anaconda3-2023.03
 source source/scripts/polus/mpi_env.sh
 nvcc=/usr/local/cuda-10.2/bin/nvcc
 cuobjdump=/usr/local/cuda-10.2/bin/cuobjdump

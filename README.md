@@ -123,41 +123,34 @@ bsub -q short -W 00:10 -n 1 -R 'span[hosts=1]' -gpu 'num=1:mode=exclusive_proces
 
 ### Настройка окружения
 
-Run these commands from the repository root on Polus. The shared configuration
-in `scripts/polus/config.sh` identifies the confirmed Conda installation and
-environment. First inspect the system compiler, configured Conda compiler, GNU
-Make, LSF commands, and OpenMP support:
-
-```sh
-bash scripts/polus/check_env.sh
-```
-
-Initialize and activate the configured Conda environment, then build and test
-with its C++ compiler:
+Из корня проекта на ПОЛЮСе активируйте существующее окружение
+`wave-cpp17` и соберите CPU-решатели.
 
 ```sh
 source scripts/polus/config.sh
-source "${POLUS_CONDA_BASE}/etc/profile.d/conda.sh"
-conda activate "${POLUS_CONDA_ENV}"
-export LD_LIBRARY_PATH="${CONDA_PREFIX}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
-POLUS_CXX=${CXX:-g++}
-POLUS_PYTHON="${POLUS_CONDA_BASE}/bin/python3"
-command -v "${POLUS_CXX}"
-"${POLUS_PYTHON}" --version
-
-make clean
-make baseline CXX="${POLUS_CXX}"
-make test CXX="${POLUS_CXX}" PYTHON="${POLUS_PYTHON}"
+polus_cpu_env
+make
+source scripts/polus/mpi_env.sh
+make mpi-pure hybrid
 ```
+
+`polus_cpu_env` выбирает GCC 13.4.0, подключает библиотеки окружения и
+сбрасывает `CPPFLAGS`, `LDFLAGS`, `CXXFLAGS` и `OPENMP_FLAGS`, добавленные
+Conda. Makefile задаёт C++17, `-O3 -Wall -Wextra -Wpedantic` и `-fopenmp`
+для сборок OpenMP. Переопределения передавайте аргументами `make`, например
+`make CXXFLAGS='-O2 -Wall -Wextra -Wpedantic'`. `mpi_env.sh` загружает
+Open MPI 4.0.2. Диагностика окружения доступна через
+`bash scripts/polus/check_env.sh`. У CUDA собственная сборочная цепочка на узле входа.
 
 ### OpenMP scaling benchmark
 
 The benchmark runs 1, 2, 4, and 8 threads in each of three repetition rounds,
-for 12 sequential measurements on one exclusive node. Build and test with the
-configured Conda environment as shown above, then submit from the repository
-root:
+for 12 sequential measurements on one exclusive node. Activate the configured
+Conda environment, then build the baseline executable and submit from the
+repository root:
 
 ```sh
+make baseline
 mkdir -p logs/polus
 bsub < scripts/polus/openmp_benchmark.lsf
 bjobs

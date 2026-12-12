@@ -67,9 +67,6 @@ map=slot
 [[ $threads == 1 ]] || map=slot:PE=$threads
 map=${MPI_MAP_BY:-$map}
 launcher=("${MPIEXEC:-mpirun}" -np "$ranks" --nooversubscribe --map-by "$map" --bind-to core)
-if [[ ${WAVE_POLUS_UCX_RC:-0} == 1 ]]; then
-    launcher+=(--mca pml ucx -x UCX_TLS -x UCX_NET_DEVICES)
-fi
 if [[ ${MPI_REPORT_BINDINGS:-0} == 1 ]]; then launcher+=(--report-bindings); fi
 if [[ -n ${MPI_HOSTFILE:-} ]]; then launcher+=(--hostfile "$MPI_HOSTFILE"); fi
 root=$(cd "$(dirname "$0")" && pwd -P)

@@ -1,11 +1,10 @@
 # MPI and hybrid MPI+OpenMP wave solver
 
-The distributed executable is `build/wave_solver_mpi`; `make` and the V1
-OpenMP executables remain independent. Both MPI modes use a 3D Cartesian block
+Both MPI modes use a 3D Cartesian block
 decomposition of the interior nodes and six face halo exchanges. Local blocks
 may have uneven extents. The last array axis is contiguous. Nonblocking face
 transfers use committed subarray datatypes. Each step exchanges halos, updates
-the stencil, then rotates the three layer pointers. MPI calls stay outside
+the stencil, then swaps the two layer pointers. MPI calls stay outside
 OpenMP regions under `MPI_THREAD_FUNNELED`; updates use static plane work
 sharing and SIMD along rows. The global elapsed time includes exchanges and
 updates, with the maximum rank time reported. Numerical source files and this
@@ -13,9 +12,8 @@ communication architecture are unchanged by the benchmark infrastructure.
 
 `make mpi-pure` собирает `build/wave_solver_mpi_pure` без OpenMP.
 `make hybrid` и прежняя цель `make mpi` собирают `build/wave_solver_mpi`
-с OpenMP. `run.sh` и существующие задания LSF по умолчанию запускают второй
-файл в обоих режимах. Для запуска отдельной чистой MPI-сборки из выделения
-ПОЛЮСа укажите путь явно.
+с OpenMP. `run.sh mpi` выбирает `wave_solver_mpi_pure`, а `run.sh hybrid`
+выбирает `wave_solver_mpi`. Путь можно переопределить через `MPI_SOLVER`.
 
 ```sh
 make mpi-pure hybrid
@@ -30,19 +28,34 @@ make mpi-pure hybrid
 с их редукциями. `solve_wall_seconds` берёт максимум времени решения
 по рангам после вычета этой работы на каждом ранге.
 
-The launcher interface remains:
+Сборка и просмотр команды запуска на ПОЛЮСе:
 
 ```sh
-source setup.sh mpi
+source scripts/polus/config.sh
+polus_cpu_env
+source scripts/polus/mpi_env.sh
+make mpi-pure hybrid
 ./run.sh mpi --ranks 4 --n 128 --length pi --steps 20 --cfl 0.5 --dims 2x2x1 --dry-run
 ./run.sh hybrid --ranks 2 --threads 4 --n 128 --length 1 --steps 20 --cfl 0.5 --dry-run
 ```
 
 `run.sh` also accepts `MPIEXEC`, `MPI_SOLVER`, `MPI_HOSTFILE`, `MPI_MAP_BY`,
-`OMP_PLACES` and `OMP_PROC_BIND` from the environment. It validates positive
-rank/thread counts, rejects more than one thread for pure MPI, prints the full
+`OMP_PLACES` and `OMP_PROC_BIND` from the environment. `--length` sets all three
+axis lengths, and an explicit `--lx`, `--ly`, or `--lz` overrides that axis.
+Choose either `--time` or `--cfl`. The launcher validates positive rank/thread
+counts, rejects more than one thread for pure MPI, prints the full
 launcher command for `--dry-run`, and checks rank-thread slots against an LSF
 allocation when inside a job. Cluster settings stay in `scripts/polus/`.
+
+Для двухузловых заданий CPU сценарии ПОЛЮСа вызывают `polus_mpi_ucx` из
+`scripts/polus/config.sh`. Профиль экспортирует `OMPI_MCA_pml=ucx`,
+`UCX_TLS=rc,self` и `UCX_NET_DEVICES=mlx5_0:1`. При ручном запуске из
+двухузлового выделения вызовите `polus_mpi_ucx` перед `run.sh`.
+
+Отдельная проверка 1655334 на C4+C3 подтвердила выбор PML UCX на обоих
+рангах и обмен через InfiniBand `mlx5_0:1`. Диагностика 1655289 показала,
+что OpenFabrics предупреждает при инициализации BTL `openib`, в том
+числе при успешном выборе PML UCX.
 
 ## Frozen campaign protocol
 
@@ -91,8 +104,10 @@ created empty (except a brief `jobs/README.txt`).
 On the Polus build host, initialize and build with the configured toolchain:
 
 ```sh
-export CXXFLAGS='-O3 -Wall -Wextra -Wpedantic -mcpu=power8 -mtune=power8'
-source setup.sh mpi
+source scripts/polus/config.sh
+polus_cpu_env
+source scripts/polus/mpi_env.sh
+make optimized mpi-pure hybrid
 ```
 
 Then freeze the built binaries and provenance into the chosen campaign. This

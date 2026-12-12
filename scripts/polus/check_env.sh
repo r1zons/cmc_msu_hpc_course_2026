@@ -58,41 +58,17 @@ printf 'OMP_PLACES=%s\n' "${OMP_PLACES:-unset}"
 printf 'OMP_PROC_BIND=%s\n' "${OMP_PROC_BIND:-unset}"
 
 conda_compiler=''
-if [[ "$config_loaded" == TRUE ]]; then
-    conda_setup=$POLUS_CONDA_BASE/etc/profile.d/conda.sh
-    if [[ ! -r "$conda_setup" ]]; then
-        printf 'conda_activation=unavailable (%s is not readable)\n' "$conda_setup"
-    else
-        conda_init_status=0
-        conda_activate_status=1
-        set +u
-        source "$conda_setup" || conda_init_status=$?
-        if ((conda_init_status == 0)); then
-            conda activate "$POLUS_CONDA_ENV"
-            conda_activate_status=$?
-        fi
-        set -u
-
-        if ((conda_init_status != 0)); then
-            printf 'conda_activation=failed (could not initialize Conda)\n'
-        elif ((conda_activate_status != 0)); then
-            printf 'conda_activation=failed (could not activate configured environment)\n'
-        elif [[ -z "${CONDA_PREFIX:-}" || ! -d "$CONDA_PREFIX/lib" ]]; then
-            printf 'conda_activation=failed (CONDA_PREFIX/lib is unavailable)\n'
+if [[ $config_loaded == TRUE ]]; then
+    if polus_cpu_env; then
+        printf 'conda_activation=success\nconda_prefix=%s\n' "$CONDA_PREFIX"
+        if conda_compiler=$(command -v "$CXX"); then
+            printf 'conda_cxx=%s\nconda_cxx_version:\n' "$conda_compiler"
+            "$conda_compiler" --version 2>&1 | sed -n '1,3p'
         else
-            export LD_LIBRARY_PATH="$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-            printf 'conda_activation=success\n'
-            printf 'conda_prefix=%s\n' "$CONDA_PREFIX"
-            activated_cxx=${CXX:-g++}
-            if command -v "$activated_cxx" >/dev/null 2>&1; then
-                conda_compiler=$(command -v "$activated_cxx")
-                printf 'conda_cxx=%s\n' "$conda_compiler"
-                printf 'conda_cxx_version:\n'
-                "$conda_compiler" --version 2>&1 | sed -n '1,3p'
-            else
-                printf 'conda_cxx=not found after activation\n'
-            fi
+            printf 'conda_cxx=not found after activation\n'
         fi
+    else
+        printf 'conda_activation=failed\n'
     fi
 fi
 
