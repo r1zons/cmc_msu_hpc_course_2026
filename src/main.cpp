@@ -18,7 +18,12 @@ namespace {
 
 #ifdef WAVE_OPTIMIZED
 namespace solver = wave_opt;
+#ifdef _OPENMP
 constexpr char solver_description[] = "Solve variant 1 with the optimized OpenMP kernel.";
+#else
+constexpr char solver_description[] = "Solve variant 1 with the optimized serial kernel.";
+constexpr char solver_identity[] = "solver_variant=optimized_serial\n";
+#endif
 #elif defined(_OPENMP)
 namespace solver = wave;
 constexpr char solver_description[] = "Solve variant 1 with the original OpenMP kernel.";
@@ -85,8 +90,10 @@ CpuOptions parse_cpu_args(int argc, char** argv) {
 void print_cpu_result(const wave::Config& config, const solver::Result& result,
                       double error) {
     const double tau = config.final_time / static_cast<double>(config.steps);
-#ifdef WAVE_OPTIMIZED
+#if defined(WAVE_OPTIMIZED) && defined(_OPENMP)
     std::cout << "solver_variant=optimized_v2\n";
+#elif defined(WAVE_OPTIMIZED)
+    std::cout << solver_identity;
 #endif
     std::cout << std::setprecision(17)
               << "n=" << config.n << '\n'
@@ -107,6 +114,9 @@ void print_cpu_result(const wave::Config& config, const solver::Result& result,
 int main(int argc, char** argv) {
     const auto full_start = wave::Clock::now();
     if (argc == 2 && std::string(argv[1]) == "--build-info") {
+#if defined(WAVE_OPTIMIZED) && !defined(_OPENMP)
+        std::cout << solver_identity;
+#endif
         wave::write_build_info(std::cout);
         return 0;
     }

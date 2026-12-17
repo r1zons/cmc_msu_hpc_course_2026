@@ -3,7 +3,7 @@
 The solver uses an explicit seven-point finite-difference scheme with
 homogeneous Dirichlet conditions. Plain `make` builds the measured OpenMP solver.
 Use `make baseline` for the original OpenMP solver used in equivalence tests and
-`make serial` for the sequential reference used in the report.
+`make serial` for the optimized sequential solver.
 
 For the distributed MPI and hybrid MPI+OpenMP builds, see [MPI.md](MPI.md).
 Сборки CUDA и MPI+CUDA, а также поля `--timings` для CPU и GPU описаны в
@@ -19,7 +19,7 @@ simulation time; it is unrelated to the measured program runtime.
 | --- | --- | --- |
 | `all` (по умолчанию), `openmp`, `optimized` | `wave_solver_opt` | `wave_opt::solve` в `wave_optimized.cpp`, оптимизированный OpenMP |
 | `baseline` | `wave_solver` | `wave::solve` в `wave.cpp`, исходный OpenMP |
-| `serial` | `wave_solver_serial` | `wave::solve` в `wave.cpp`, последовательная сборка |
+| `serial` | `wave_solver_serial` | `wave_opt::solve` в `wave_optimized.cpp`, сборка без OpenMP |
 | `mpi-pure` | `wave_solver_mpi_pure` | `wave_mpi.cpp`, MPI без OpenMP |
 | `hybrid`, `mpi` (совместимая цель) | `wave_solver_mpi` | `wave_mpi.cpp`, MPI + OpenMP |
 
@@ -64,8 +64,8 @@ unstable inputs instead of changing the requested time step. Output is emitted
 as stable `key=value` lines and includes numerical solve time and final-layer
 maximum absolute error against the analytical solution.
 
-Для `wave_solver_serial` укажите `--threads 1`. Он использует исходный
-семиточечный шаблон, ту же формулу первого слоя и тот же порядок ротации.
+Для `wave_solver_serial` укажите `--threads 1`. Сборка использует общее
+ядро с `wave_solver_opt` и сообщает `solver_variant=optimized_serial`.
 `solve_wall_seconds` охватывает счёт первого и последующих шагов, включая
 ротацию, после выделения слоёв и инициализации `u⁰`. Финальная оценка ошибки
 выполняется за пределами этого интервала.
@@ -81,6 +81,9 @@ maximum absolute error against the analytical solution.
 ```sh
 make test-all
 ```
+
+`make test-serial` проверяет последовательный исполняемый файл и сравнивает
+его с исходным решателем и оптимизированной OpenMP-сборкой.
 
 Python-based benchmark infrastructure tests require Python 3.7 or newer. The
 interpreter is configurable without changing the C++ toolchain:
