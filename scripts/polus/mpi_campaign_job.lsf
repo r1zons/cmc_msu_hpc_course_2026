@@ -9,12 +9,9 @@ RANKS='@ranks@' THREADS='@threads@' DIMS='@dims@'
 EXPECTED_NODES='@expected_nodes@' EXPECTED_SLOTS='@expected_slots@'
 SLOTS_PER_NODE='@slots_per_node@'
 ALLOWED_COMPUTE_HOSTS='@allowed_compute_hosts@'
-USE_IB='@use_ib@'
 cd "$REPO"
 source scripts/polus/config.sh
-source "$POLUS_CONDA_BASE/etc/profile.d/conda.sh"
-conda activate "$POLUS_CONDA_ENV"
-export LD_LIBRARY_PATH="$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+polus_cpu_env
 source scripts/polus/mpi_env.sh
 : "${LSB_JOBID:?must be submitted with LSF}"
 : "${LSB_MCPU_HOSTS:?missing actual LSF host allocation}"
@@ -39,8 +36,8 @@ export MPI_MAP_BY="ppr:$((RANKS / EXPECTED_NODES)):node:PE=$THREADS"
 export OMP_NUM_THREADS="$THREADS" OMP_DYNAMIC=FALSE OMP_PLACES=cores OMP_PROC_BIND=close
 export MPI_SOLVER="$CAMPAIGN/bin/@solver@"
 export MPI_REPORT_BINDINGS=1
-if [[ $USE_IB == 1 ]]; then
-    export WAVE_POLUS_UCX_RC=1 OMPI_MCA_pml=ucx UCX_TLS=rc,self UCX_NET_DEVICES=mlx5_0:1
+if ((EXPECTED_NODES > 1)); then
+    polus_mpi_ucx
 fi
 if [[ ! -x $MPI_SOLVER ]]; then echo 'frozen MPI binary missing' >&2; exit 2; fi
 receipt=$(cd "$CAMPAIGN/bin"; sha256sum "@solver@")

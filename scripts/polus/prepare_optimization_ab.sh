@@ -14,9 +14,12 @@ mkdir -p "$campaign"/bin "$campaign"/logs "$campaign"/measurements
 cxx=${CXX:-g++}
 common_flags=${POLUS_AB_CXXFLAGS:--O3 -Wall -Wextra -Wpedantic -mcpu=power8 -mtune=power8}
 build_dir=$campaign/build
-make BUILD_DIR="$build_dir" CXX="$cxx" CXXFLAGS="$common_flags" all optimized
+make BUILD_DIR="$build_dir" CXX="$cxx" CXXFLAGS="$common_flags" baseline optimized
 cp "$build_dir/wave_solver" "$campaign/bin/wave_solver_baseline"
 cp "$build_dir/wave_solver_opt" "$campaign/bin/wave_solver_optimized"
+if cmp -s "$campaign/bin/wave_solver_baseline" "$campaign/bin/wave_solver_optimized"; then
+    fail 'baseline and optimized binaries are identical'
+fi
 
 checksum() {
     if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'

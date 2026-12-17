@@ -22,6 +22,11 @@ bool multiply_overflows(std::size_t a, std::size_t b) {
     return a != 0 && b > std::numeric_limits<std::size_t>::max() / a;
 }
 
+double absolute_error(double value, double exact) {
+    const double error = std::abs(value - exact);
+    return std::isfinite(error) ? error : std::numeric_limits<double>::infinity();
+}
+
 double wall_time() {
 #ifdef _OPENMP
     return omp_get_wtime();
@@ -268,7 +273,8 @@ double max_absolute_error(const Grid& grid, const double* layer,
             const double xy = sx[i] * sy[j];
             for (std::size_t k = 0; k <= config.n; ++k) {
                 const double exact = xy * sz[k] * amplitude;
-                const double error = std::abs(layer[index(grid, i, j, k)] - exact);
+                const double error =
+                    absolute_error(layer[index(grid, i, j, k)], exact);
                 maximum = std::max(maximum, error);
             }
         }
@@ -287,16 +293,25 @@ void verify_step(StepVerification& verification, const Config& config,
             for (std::size_t k = 0; k <= config.n; ++k) {
                 const double exact = exact_solution(i * grid.hx, j * grid.hy,
                                                     k * grid.hz, time, config);
-                const double value = layer[index(grid, i, j, k)];
-                const double error = std::isfinite(value)
-                    ? std::abs(value - exact)
-                    : std::numeric_limits<double>::infinity();
+                const double error =
+                    absolute_error(layer[index(grid, i, j, k)], exact);
                 maximum = std::max(maximum, error);
             }
         }
     }
     verification.errors.push_back(maximum);
     verification.elapsed_seconds += wall_time() - start;
+}
+
+void check_errors(double final_error, const StepVerification& verification) {
+    if (!std::isfinite(final_error)) {
+        throw std::runtime_error("non-finite final result");
+    }
+    for (double step_error : verification.errors) {
+        if (!std::isfinite(step_error)) {
+            throw std::runtime_error("non-finite step verification error");
+        }
+    }
 }
 
 void write_step_verification(std::ostream& out,

@@ -1,5 +1,6 @@
 #include "wave.hpp"
 #include "wave_build.hpp"
+#include "wave_cli.hpp"
 #include "wave_cuda.cuh"
 
 #include <algorithm>
@@ -254,25 +255,6 @@ void solve(const wave::Config& config, bool verify, bool verify_steps,
     release.start();
 }
 
-std::size_t positive_integer(const std::string& value) {
-    std::size_t consumed = 0;
-    if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos) {
-        throw std::invalid_argument("invalid integer: " + value);
-    }
-    const auto number = std::stoull(value, &consumed);
-    if (number > std::numeric_limits<std::size_t>::max()) {
-        throw std::invalid_argument("integer too large: " + value);
-    }
-    return static_cast<std::size_t>(number);
-}
-
-double real(const std::string& value) {
-    std::size_t consumed = 0;
-    const auto number = std::stod(value, &consumed);
-    if (consumed != value.size()) throw std::invalid_argument("invalid number: " + value);
-    return number;
-}
-
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -306,16 +288,24 @@ int main(int argc, char** argv) {
                 key != "--time" && key != "--steps") {
                 throw std::invalid_argument("unknown or repeated option: " + key);
             }
-            if (++arg == argc || !options.emplace(key, argv[arg]).second) {
-                throw std::invalid_argument("missing value or repeated option: " + key);
+            if (++arg == argc || std::string(argv[arg]).compare(0, 2, "--") == 0) {
+                throw std::invalid_argument("missing value for " + key);
+            }
+            if (!options.emplace(key, argv[arg]).second) {
+                throw std::invalid_argument("duplicate option: " + key);
             }
         }
         if (options.size() != 6) throw std::invalid_argument("all six problem options are required");
         wave::Timing times{};
-        solve({positive_integer(options.at("--n")), real(options.at("--lx")),
-               real(options.at("--ly")), real(options.at("--lz")), real(options.at("--time")),
-               positive_integer(options.at("--steps")), 1}, verify, verify_steps,
-              detailed ? &times : nullptr);
+        using wave::cli::parse_double;
+        using wave::cli::parse_size;
+        solve({parse_size(options.at("--n"), "--n"),
+               parse_double(options.at("--lx"), "--lx"),
+               parse_double(options.at("--ly"), "--ly"),
+               parse_double(options.at("--lz"), "--lz"),
+               parse_double(options.at("--time"), "--time"),
+               parse_size(options.at("--steps"), "--steps"), 1},
+              verify, verify_steps, detailed ? &times : nullptr);
         std::cout << "full_run_seconds=" << wave::seconds_since(full_start) << '\n';
         if (detailed) wave::write_timing(std::cout, times);
     } catch (const std::exception& error) {

@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Run from the repository root. Build CUDA binaries on the login node and
+# run the checks through LSF.
+set -eo pipefail
+kind=${1:?expected cpu, prepare-gpu, gpu or gpu-single}
+export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
+source scripts/polus/config.sh
+if [[ $kind == cpu ]]; then
+    polus_cpu_env
+fi
+source scripts/polus/mpi_env.sh
+
+probe=tests/test_three_layer_reference.py
+if [[ $kind == cpu || $kind == prepare-gpu ]]; then
+    reference=${2:?expected the three-layer source directory}
+    if [[ ! -f $reference/Makefile || ! -f $reference/src/main_optimized.cpp ]]; then
+        echo "Missing archived three-layer sources in $reference" >&2
+        exit 2
+    fi
+fi
+
+if [[ $kind == prepare-gpu ]]; then
+    build=${3:?expected a fresh GPU build directory}
+    mkdir "$build"
+    toolchain=/opt/rh/devtoolset-7/root/usr/bin
+    export OMPI_CC="$toolchain/gcc"
+    export PATH="$toolchain:$PATH"
+    targets=(cuda mpi-cuda HOST_COMP=mpicc ARCH=sm_60
+             CXX="$toolchain/g++" NVCC=/usr/local/cuda-10.2/bin/nvcc)
+    make -j2 BUILD_DIR="$build/bin" "${targets[@]}"
+    "$PYTHON" "$probe" prepare "$reference" "$build/before"
+    "$PYTHON" "$probe" prepare . "$build/after"
+    make -C "$build/before" -j2 "${targets[@]}"
+    make -C "$build/after" -j2 "${targets[@]}"
+    (cd "$build" && sha256sum {bin,before/build,after/build}/wave_solver{_cuda,_mpi_cuda} > SHA256SUMS)
+    exit
+fi
+
+: "${LSB_JOBID:?submit through LSF}" "${LSB_MCPU_HOSTS:?missing LSF host allocation}"
+work=$(mktemp -d "$PWD/check-$LSB_JOBID.XXXXXXXX")
+export MPI_HOSTFILE="$work/hosts"
+awk '{for (i=1; i<=NF; i+=2) print $i " slots=" $(i+1) " max_slots=" $(i+1)}' \
+    <<< "$LSB_MCPU_HOSTS" > "$MPI_HOSTFILE"
+echo "job=$LSB_JOBID kind=$kind hosts=$LSB_MCPU_HOSTS directory=$work"
+
+if [[ $kind == cpu ]]; then
+    export WAVE_MPI_BIN_DIR="$work/bin"
+    make BUILD_DIR="$work/bin"
+    [[ -x $work/bin/wave_solver_opt && ! -e $work/bin/wave_solver ]]
+    make -j2 BUILD_DIR="$work/bin" openmp optimized baseline serial mpi-pure hybrid
+    make BUILD_DIR="$work/bin" test-all test-mpi-infra test-workflows
+    bash scripts/polus/prepare_optimization_ab.sh "$work/ab"
+    "$PYTHON" tests/test_wave_mpi.py "$work/bin/wave_solver_opt" single
+    "$PYTHON" tests/test_timing_overhead.py 2 bash run.sh hybrid --ranks 2 \
+        --threads 2 --n 17 --lx 1 --ly 1.3 --lz 2 --time 0.02 --steps 5
+
+    # Only the two temporary copies contain code to export final fields.
+    targets=(build/wave_solver optimized serial mpi-pure hybrid)
+    "$PYTHON" "$probe" prepare "$reference" "$work/before"
+    "$PYTHON" "$probe" prepare . "$work/after"
+    make -C "$work/before" -j2 "${targets[@]}"
+    make -C "$work/after" -j2 "${targets[@]}"
+    "$PYTHON" "$probe" cpu "$work/before/build" "$work/after/build" "$work/fields"
+elif [[ $kind == gpu || $kind == gpu-single ]]; then
+    build=${2:?expected a GPU build directory from prepare-gpu}
+    build=$(cd "$build" && pwd -P)
+    (cd "$build" && sha256sum -c SHA256SUMS)
+    if [[ $kind == gpu-single ]]; then
+        WAVE_CUDA_SOLVER="$build/bin/wave_solver_cuda" bash scripts/polus/cuda_smoke.lsf
+        ranks=1
+    else
+        "$PYTHON" tests/test_cuda_steps.py "$build/bin/wave_solver_cuda"
+        ranks=2
+    fi
+    WAVE_MPI_CUDA_SOLVER="$build/bin/wave_solver_mpi_cuda" WAVE_RANKS_PER_NODE=$ranks \
+        bash scripts/polus/mpi_cuda_smoke.lsf
+    if [[ $kind == gpu ]]; then
+        "$PYTHON" "$probe" gpu "$build/before/build" "$build/after/build" "$work/fields"
+    fi
+else
+    echo "expected cpu, prepare-gpu, gpu or gpu-single" >&2
+    exit 2
+fi

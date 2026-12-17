@@ -2,6 +2,7 @@
 from itertools import product
 import math
 import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -10,10 +11,14 @@ import sys
 
 
 def insert_field(path, anchor, code):
+    if not path.exists():
+        return
     source = path.read_text()
-    assert source.count(anchor) == 1, (path, anchor)
+    matches = list(re.finditer(anchor, source, re.MULTILINE))
+    assert len(matches) == 1, (path, anchor)
+    offset = matches[0].start()
     path.write_text("#include <cstdlib>\n#include <fstream>\n" +
-                    source.replace(anchor, code + "\n" + anchor))
+                    source[:offset] + code + "\n" + source[offset:])
 
 
 def prepare(source, target):
@@ -22,14 +27,11 @@ def prepare(source, target):
     for subdir in ("src", "include"):
         shutil.copytree(source / subdir, target / subdir)
 
-    cpu = """
-            std::ofstream dump(std::getenv("WAVE_TEST_DUMP"), std::ios::binary);
-            dump.write(reinterpret_cast<const char*>(result.final_layer.data()),
-                       result.final_layer.size() * sizeof(double));
-            if (!dump) throw std::runtime_error("field dump failed");
-"""
-    for filename, namespace in (("main.cpp", "wave"), ("main_optimized.cpp", "wave_opt")):
-        insert_field(target / "src" / filename, f"            const double error = {namespace}::max_absolute_error", cpu)
+    probe = Path(__file__).with_name("three_layer_cpu_probe.cpp").read_text()
+    (target / "src/main.cpp").write_text(probe)
+    optimized_main = target / "src/main_optimized.cpp"
+    if optimized_main.is_file():
+        optimized_main.write_text("#define WAVE_OPTIMIZED\n" + probe)
     gpu = """
     std::vector<double> field(grid.node_count);
     check(cudaMemcpy(field.data(), current, field.size()*sizeof(double),
@@ -38,13 +40,13 @@ def prepare(source, target):
     dump.write(reinterpret_cast<const char*>(field.data()), field.size()*sizeof(double));
     if (!dump) throw std::runtime_error("field dump failed");
 """
-    insert_field(target / "src/wave_cuda.cu", "    wave::PhaseTimer error_timer", gpu)
+    insert_field(target / "src/wave_cuda.cu", r"^[ \t]*wave::PhaseTimer\s+error_timer\b", gpu)
 
     # Omit internal halos. Their staleness at exit can differ with the layer count.
     # Include physical faces, edges and corners in the comparison.
     for filename, anchor, setup, rank, shape, step, data, n in (
-        ("wave_mpi.cpp", "    const double exact_amp", "", "b.rank", "b", "b.at", "cur", "c.n"),
-        ("wave_mpi_cuda.cu", "    const double exact =", """
+        ("wave_mpi.cpp", r"^[ \t]*const\s+double\s+exact_amp\b", "", "b.rank", "b", "b.at", "cur", "c.n"),
+        ("wave_mpi_cuda.cu", r"^[ \t]*const\s+double\s+exact\s*=", """
     std::vector<double> field(count);
     check(cudaMemcpy(field.data(), current, count*sizeof(double),
                      cudaMemcpyDeviceToHost), "download test block");
@@ -126,5 +128,7 @@ if __name__ == "__main__":
     command, *args = sys.argv[1:]
     if command == "prepare":
         prepare(*map(Path, args))
-    else:
+    elif command in ("cpu", "gpu"):
         verify(command, *[Path(arg).resolve() for arg in args])
+    else:
+        sys.exit("expected prepare, cpu or gpu")

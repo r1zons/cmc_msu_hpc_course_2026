@@ -45,10 +45,7 @@ for configuration in A B C; do
         cat <<'JOB'
 set -eo pipefail
 source "$campaign/config.sh"
-source "$POLUS_CONDA_BASE/etc/profile.d/conda.sh"
-conda activate "$POLUS_CONDA_ENV"
-[[ -n ${CONDA_PREFIX:-} && -d "$CONDA_PREFIX/lib" ]] || { echo 'Conda runtime unavailable' >&2; exit 2; }
-export LD_LIBRARY_PATH="$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+polus_cpu_env
 if command -v sha256sum >/dev/null; then
     actual=$(sha256sum "$campaign/wave_solver" | awk '{print $1}')
 else

@@ -9,6 +9,11 @@
 namespace {
 
 constexpr double pi = 3.141592653589793238462643383279502884;
+#ifdef _OPENMP
+constexpr int test_threads = 4;
+#else
+constexpr int test_threads = 1;
+#endif
 
 void require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -23,7 +28,7 @@ void test_single_interior_plane_and_rotation() {
     // At N=2 the center has Laplacian -24*u and one thread owns all planes.
     const double theta = std::acos(0.9988);
     for (std::size_t steps = 1; steps <= 4; ++steps) {
-        const wave::Config config{2, 1.0, 1.0, 1.0, 0.01 * steps, steps, 4};
+        const wave::Config config{2, 1.0, 1.0, 1.0, 0.01 * steps, steps, test_threads};
         const wave_opt::Result result = wave_opt::solve(config);
         const std::size_t center = at(2, 1, 1, 1);
         require(std::abs(result.final_layer[center] - std::cos(steps * theta)) <
@@ -39,7 +44,7 @@ void test_single_interior_plane_and_rotation() {
 }
 
 void test_discrete_mode() {
-    const wave::Config config{9, 1.0, 1.4, 1.8, 0.08, 7, 4};
+    const wave::Config config{9, 1.0, 1.4, 1.8, 0.08, 7, test_threads};
     const wave_opt::Result result = wave_opt::solve(config);
     const double tau = config.final_time / config.steps;
     const double sine = std::sin(pi / (2.0 * config.n));
@@ -75,6 +80,7 @@ void test_discrete_mode() {
             "optimized kernel disagrees with the discrete mode recurrence");
 }
 
+#ifdef _OPENMP
 void test_threads_are_deterministic() {
     wave::Config one{17, 1.0, 1.1, 1.3, 0.05, 8, 1};
     wave::Config four = one;
@@ -87,6 +93,7 @@ void test_threads_are_deterministic() {
                 "optimized results differ across thread counts");
     }
 }
+#endif
 
 }  // namespace
 
@@ -94,7 +101,9 @@ int main() {
     try {
         test_single_interior_plane_and_rotation();
         test_discrete_mode();
+#ifdef _OPENMP
         test_threads_are_deterministic();
+#endif
         std::cout << "All optimized numerical tests passed.\n";
     } catch (const std::exception& error) {
         std::cerr << "Test failure: " << error.what() << '\n';

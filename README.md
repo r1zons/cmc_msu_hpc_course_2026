@@ -1,13 +1,9 @@
-# 3D wave equation solver — V1
+# 3D wave equation solver — variant 1
 
-This is the correctness-first OpenMP implementation of assignment variant 1.
-It solves the three-dimensional wave equation with homogeneous Dirichlet
-conditions using the specified explicit seven-point finite-difference scheme.
-
-The historical V1 executable remains `build/wave_solver`. A separate,
-numerically equivalent performance variant can be built with `make optimized`
-as `build/wave_solver_opt`. Its design, local measurements, traffic model, and
-non-submitting Polus A/B workflow are documented in `OPTIMIZATION.md`.
+The solver uses an explicit seven-point finite-difference scheme with
+homogeneous Dirichlet conditions. Plain `make` builds the measured OpenMP solver.
+Use `make baseline` for the original OpenMP solver used in equivalence tests and
+`make serial` for the optimized sequential solver.
 
 For the distributed MPI and hybrid MPI+OpenMP builds, see [MPI.md](MPI.md).
 Сборки CUDA и MPI+CUDA, а также поля `--timings` для CPU и GPU описаны в
@@ -21,16 +17,16 @@ simulation time; it is unrelated to the measured program runtime.
 
 | Цель `make` | Файл в `BUILD_DIR` | Решатель |
 | --- | --- | --- |
-| `all` (по умолчанию), `openmp` | `wave_solver` | `main.cpp` → `wave::solve` в `wave.cpp`, исходный OpenMP |
-| `serial` | `wave_solver_serial` | `main.cpp` → `wave::solve` в `wave.cpp`, последовательная сборка |
-| `optimized` | `wave_solver_opt` | `main_optimized.cpp` → `wave_opt::solve` в `wave_optimized.cpp` |
+| `all` (по умолчанию), `openmp`, `optimized` | `wave_solver_opt` | `wave_opt::solve` в `wave_optimized.cpp`, оптимизированный OpenMP |
+| `baseline` | `wave_solver` | `wave::solve` в `wave.cpp`, исходный OpenMP |
+| `serial` | `wave_solver_serial` | `wave_opt::solve` в `wave_optimized.cpp`, сборка без OpenMP |
 | `mpi-pure` | `wave_solver_mpi_pure` | `wave_mpi.cpp`, MPI без OpenMP |
 | `hybrid`, `mpi` (совместимая цель) | `wave_solver_mpi` | `wave_mpi.cpp`, MPI + OpenMP |
 
 Основная оптимизированная OpenMP-сборка запускается так.
 
 ```sh
-make optimized
+make
 ./build/wave_solver_opt --n 8 --lx 1 --ly 1.3 --lz 2 --time 0.05 --steps 5 --threads 4
 ```
 
@@ -48,9 +44,9 @@ make BUILD_DIR=build/o3 optimized
 make BUILD_DIR=build/o2 optimized CXXFLAGS='-O2 -Wall -Wextra -Wpedantic'
 ```
 
-Скрипты `openmp_1t.lsf`, `openmp_4t.lsf`, бенчмарки и пилоты OpenMP
-используют исторический `wave_solver`. Полная серия V1 и повторная проверка
-копируют его в каталог запуска. Скрипт A/B сохраняет две сборки под именами
+Сценарии первоначальных бенчмарков и пилотных запусков OpenMP
+используют исторический `wave_solver`, который собирается командой `make baseline`.
+Полная серия V1 и повторная проверка копируют его в каталог запуска. Скрипт A/B сохраняет две сборки под именами
 `wave_solver_baseline` и `wave_solver_optimized`. Размещение памяти
 оптимизированной версии описано в [OPTIMIZATION.md](OPTIMIZATION.md).
 
@@ -59,17 +55,17 @@ make BUILD_DIR=build/o2 optimized CXXFLAGS='-O2 -Wall -Wextra -Wpedantic'
 All mathematical and threading parameters are required:
 
 ```sh
-./build/wave_solver \
+./build/wave_solver_opt \
   --n 128 --lx 1 --ly 1 --lz 1 --time 1 --steps 256 --threads 4
 ```
 
-Use `./build/wave_solver --help` for a concise description. The program rejects
+Use `./build/wave_solver_opt --help` for a concise description. The program rejects
 unstable inputs instead of changing the requested time step. Output is emitted
 as stable `key=value` lines and includes numerical solve time and final-layer
 maximum absolute error against the analytical solution.
 
-Для `wave_solver_serial` укажите `--threads 1`. Он использует исходный
-семиточечный шаблон, ту же формулу первого слоя и тот же порядок ротации.
+Для `wave_solver_serial` укажите `--threads 1`. Сборка использует общее
+ядро с `wave_solver_opt` и сообщает `solver_variant=optimized_serial`.
 `solve_wall_seconds` охватывает счёт первого и последующих шагов, включая
 ротацию, после выделения слоёв и инициализации `u⁰`. Финальная оценка ошибки
 выполняется за пределами этого интервала.
@@ -86,6 +82,9 @@ maximum absolute error against the analytical solution.
 make test-all
 ```
 
+`make test-serial` проверяет последовательный исполняемый файл и сравнивает
+его с исходным решателем и оптимизированной OpenMP-сборкой.
+
 Python-based benchmark infrastructure tests require Python 3.7 or newer. The
 interpreter is configurable without changing the C++ toolchain:
 
@@ -95,72 +94,66 @@ make test PYTHON=/path/to/compatible/python3
 
 The dependency-free tests cover the `K=1` hand calculation, zero boundaries,
 one-versus-multiple-thread consistency, a noncubic domain, invalid parameters,
-CFL rejection, and basic CLI behavior.
+CFL rejection, and basic CLI behavior. `make test-workflows` also checks launch
+commands and builds the standalone Starling source bundle with the configured
+`CXX` and `MPICXX`.
 
 ## IBM Polus (LSF)
 
-Run these commands from the repository root on Polus. The shared configuration
-in `scripts/polus/config.sh` identifies the confirmed Conda installation and
-environment. First inspect the system compiler, configured Conda compiler, GNU
-Make, LSF commands, and OpenMP support:
+### Проверка рефакторинга
+
+Для проверки нужны исходники текущей и архивной трёхслойной версий.
+Скопируйте из архива `Makefile`, `src` и `include` в отдельную папку `reference`.
+В текущей версии сохраните `tests`, `scripts`, `starling-workflow` и
+`results/starling-fixed-complete/measurements.csv`. Из корня проекта на узле
+входа ПОЛЮСа соберите CUDA-бинарники и отправьте задания в LSF.
 
 ```sh
-bash scripts/polus/check_env.sh
+bsub -q short -W 00:10 -n 16 -R 'span[hosts=1]' -o cpu.%J.out -e cpu.%J.err \
+  bash scripts/polus/verify_refactor.lsf cpu reference
+bash scripts/polus/verify_refactor.lsf prepare-gpu reference gpu-builds
+bsub -q short -W 00:10 -n 2 -R 'span[hosts=1]' -gpu 'num=2:mode=exclusive_process' \
+  -o gpu.%J.out -e gpu.%J.err bash scripts/polus/verify_refactor.lsf gpu gpu-builds
+bsub -q short -W 00:10 -n 1 -R 'span[hosts=1]' -gpu 'num=1:mode=exclusive_process' \
+  -o gpu-single.%J.out -e gpu-single.%J.err \
+  bash scripts/polus/verify_refactor.lsf gpu-single gpu-builds
 ```
 
-Initialize and activate the configured Conda environment, then build and test
-with its C++ compiler:
+Каждое задание создаёт отдельный каталог. Задания CPU и GPU сравнивают поля
+после 1, 2, 3 и 20 шагов, всего 48 случаев на CPU и 20 на GPU.
+`gpu-single` запускает штатные проверки CUDA и MPI+CUDA на одном GPU.
+Подготовка A/B в задании CPU не отправляет дополнительные задания в очередь.
+
+### Настройка окружения
+
+Из корня проекта на ПОЛЮСе активируйте существующее окружение
+`wave-cpp17` и соберите CPU-решатели.
 
 ```sh
 source scripts/polus/config.sh
-source "${POLUS_CONDA_BASE}/etc/profile.d/conda.sh"
-conda activate "${POLUS_CONDA_ENV}"
-export LD_LIBRARY_PATH="${CONDA_PREFIX}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
-POLUS_CXX=${CXX:-g++}
-POLUS_PYTHON="${POLUS_CONDA_BASE}/bin/python3"
-command -v "${POLUS_CXX}"
-"${POLUS_PYTHON}" --version
-
-make clean
-make CXX="${POLUS_CXX}"
-make test CXX="${POLUS_CXX}" PYTHON="${POLUS_PYTHON}"
+polus_cpu_env
+make
+source scripts/polus/mpi_env.sh
+make mpi-pure hybrid
 ```
 
-LSF opens output files before a job script starts, so create the log directory
-before submitting either job:
-
-```sh
-mkdir -p logs/polus
-bsub < scripts/polus/openmp_1t.lsf
-bsub < scripts/polus/openmp_4t.lsf
-```
-
-Monitor submitted jobs and inspect their separate stdout and stderr logs:
-
-```sh
-bjobs
-bjobs JOB_ID
-cat logs/polus/openmp_1t.JOB_ID.out
-cat logs/polus/openmp_1t.JOB_ID.err
-cat logs/polus/openmp_4t.JOB_ID.out
-cat logs/polus/openmp_4t.JOB_ID.err
-```
-
-Replace `JOB_ID` in log filenames with the numeric ID printed by `bsub`. The
-jobs request exclusive access to one host, 1 or 4 CPU slots, the `normal`
-queue, and 15 minutes of scheduler walltime. Confirm that the `normal` queue
-and these resource directives match the current Polus configuration before
-submission. The scheduler limit does not impose an algorithmic runtime limit
-inside the solver.
+`polus_cpu_env` выбирает GCC 13.4.0, подключает библиотеки окружения и
+сбрасывает `CPPFLAGS`, `LDFLAGS`, `CXXFLAGS` и `OPENMP_FLAGS`, добавленные
+Conda. Makefile задаёт C++17, `-O3 -Wall -Wextra -Wpedantic` и `-fopenmp`
+для сборок OpenMP. Переопределения передавайте аргументами `make`, например
+`make CXXFLAGS='-O2 -Wall -Wextra -Wpedantic'`. `mpi_env.sh` загружает
+Open MPI 4.0.2. Диагностика окружения доступна через
+`bash scripts/polus/check_env.sh`. У CUDA собственная сборочная цепочка на узле входа.
 
 ### OpenMP scaling benchmark
 
 The benchmark runs 1, 2, 4, and 8 threads in each of three repetition rounds,
-for 12 sequential measurements on one exclusive node. Build and test with the
-configured Conda environment as shown above, then submit from the repository
-root:
+for 12 sequential measurements on one exclusive node. Activate the configured
+Conda environment, then build the baseline executable and submit from the
+repository root:
 
 ```sh
+make baseline
 mkdir -p logs/polus
 bsub < scripts/polus/openmp_benchmark.lsf
 bjobs

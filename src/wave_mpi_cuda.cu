@@ -1,12 +1,14 @@
 #include "wave.hpp"
 #include "wave_build.hpp"
 #include "wave_cart.hpp"
+#include "wave_cli.hpp"
 #include "wave_cuda.cuh"
 
 #include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -21,21 +23,9 @@ using namespace wave_cuda;
 
 enum class HaloTransfer { packed, pitched, pinned };
 
-int positive(const std::string& value) {
-    if (value.empty() || value.find_first_not_of("0123456789") != std::string::npos)
-        throw std::invalid_argument("expected positive integer: " + value);
-    const int number = std::stoi(value);
-    if (number < 1) throw std::invalid_argument("expected positive integer: " + value);
-    return number;
-}
-
-double real(const std::string& value) {
-    std::size_t end = 0;
-    const double number = std::stod(value, &end);
-    if (end != value.size() || !std::isfinite(number) || number <= 0)
-        throw std::invalid_argument("expected positive finite number: " + value);
-    return number;
-}
+using wave::cli::parse_dimensions;
+using wave::cli::parse_positive_double;
+using wave::cli::parse_positive_int;
 
 struct Options {
     wave::Config config{128, 1, 1, 1, 0, 20, 1};
@@ -52,8 +42,10 @@ Options parse(int argc, char** argv) {
     auto& config = result.config;
     double cfl = 0.5;
     bool supplied_cfl = false;
+    std::set<std::string> seen;
     for (int arg = 1; arg < argc; ++arg) {
         const std::string key = argv[arg];
+        if (!seen.insert(key).second) throw std::invalid_argument("duplicate option: " + key);
         if (key == "--verify") { result.verify = true; continue; }
         if (key == "--verify-reference") {
             result.verify = result.verify_reference = true;
@@ -61,28 +53,24 @@ Options parse(int argc, char** argv) {
         }
         if (key == "--verify-steps") { result.verify_steps = true; continue; }
         if (key == "--timings") { result.detailed = true; continue; }
-        if (++arg == argc) throw std::invalid_argument("missing value for " + key);
+        if (++arg == argc || std::string(argv[arg]).compare(0, 2, "--") == 0)
+            throw std::invalid_argument("missing value for " + key);
         const std::string value = argv[arg];
-        if (key == "--n") config.n = positive(value);
-        else if (key == "--lx") config.lx = real(value);
-        else if (key == "--ly") config.ly = real(value);
-        else if (key == "--lz") config.lz = real(value);
-        else if (key == "--time") config.final_time = real(value);
-        else if (key == "--steps") config.steps = positive(value);
-        else if (key == "--cfl") { cfl = real(value); supplied_cfl = true; }
+        if (key == "--n") config.n = parse_positive_int(value, key);
+        else if (key == "--lx") config.lx = parse_positive_double(value, key);
+        else if (key == "--ly") config.ly = parse_positive_double(value, key);
+        else if (key == "--lz") config.lz = parse_positive_double(value, key);
+        else if (key == "--time") config.final_time = parse_positive_double(value, key);
+        else if (key == "--steps") config.steps = parse_positive_int(value, key);
+        else if (key == "--cfl") { cfl = parse_positive_double(value, key); supplied_cfl = true; }
         else if (key == "--halo-transfer") {
             if (value == "packed") result.halo_transfer = HaloTransfer::packed;
             else if (value == "pitched") result.halo_transfer = HaloTransfer::pitched;
             else if (value == "pinned") result.halo_transfer = HaloTransfer::pinned;
             else throw std::invalid_argument("expected packed, pitched or pinned for --halo-transfer");
         }
-        else if (key == "--dims") {
-            const auto first = value.find('x');
-            const auto second = first == std::string::npos ? first : value.find('x', first + 1);
-            if (second == std::string::npos) throw std::invalid_argument("expected IxJxK");
-            result.dims = {positive(value.substr(0, first)), positive(value.substr(first + 1, second - first - 1)),
-                           positive(value.substr(second + 1))};
-        } else throw std::invalid_argument("unknown option: " + key);
+        else if (key == "--dims") result.dims = parse_dimensions(value);
+        else throw std::invalid_argument("unknown option: " + key);
     }
     if ((supplied_cfl && config.final_time != 0) || cfl > 1)
         throw std::invalid_argument("use either --time or --cfl in (0,1]");

@@ -111,6 +111,64 @@ void test_noncubic_valid_run() {
             "effective thread count is invalid");
 }
 
+void test_error_checks(int threads) {
+    const wave::Config config{4, 1.0, 1.3, 2.0, 0.01, 1, threads};
+    wave::Result result = wave::solve(config);
+    auto step_error = [&] {
+        wave::StepVerification verification;
+        wave::verify_step(verification, config, result.grid,
+                          result.final_layer.data(), 1);
+        return verification.errors.at(0);
+    };
+    const std::size_t center = config.n / 2;
+    const std::size_t nodes[] = {
+        wave::index(result.grid, center, center, center),
+        wave::index(result.grid, 0, center, center),
+        wave::index(result.grid, config.n, center, center),
+        wave::index(result.grid, center, 0, center),
+        wave::index(result.grid, center, config.n, center),
+        wave::index(result.grid, center, center, 0),
+        wave::index(result.grid, center, center, config.n),
+    };
+
+    // At x=0 the exact solution is zero, so this sets a known finite maximum.
+    result.final_layer[nodes[1]] = -0.25;
+    require(wave::max_absolute_error(result, config) == 0.25,
+            "final error check lost the finite boundary error");
+    require(step_error() == 0.25, "step check lost the finite boundary error");
+    result.final_layer[nodes[1]] = 0.0;
+
+    const double inf = std::numeric_limits<double>::infinity();
+    const double invalid_values[] = {
+        std::numeric_limits<double>::quiet_NaN(), inf, -inf,
+    };
+    for (double invalid : invalid_values) {
+        for (std::size_t node : nodes) {
+            double& value = result.final_layer[node];
+            const double original = value;
+            value = invalid;
+            const std::string location = std::to_string(invalid) +
+                " at node " + std::to_string(node) + " with " +
+                std::to_string(result.effective_threads) + " thread(s)";
+            require(step_error() == inf, "step check missed " + location);
+            require(wave::max_absolute_error(result, config) == inf,
+                    "final error check missed " + location);
+            value = original;
+        }
+    }
+}
+
+void test_nonfinite_step_is_rejected() {
+    const double inf = std::numeric_limits<double>::infinity();
+    const wave::StepVerification verification{{0.25, inf, 0.25}};
+    try {
+        wave::check_errors(0.25, verification);
+    } catch (const std::runtime_error&) {
+        return;
+    }
+    throw std::runtime_error("non-finite step accepted with a finite final error");
+}
+
 void test_validation() {
     require(!wave::validate_config({1, 1.0, 1.0, 1.0, 0.1, 2, 1}).empty(),
             "N=1 was accepted");
@@ -133,6 +191,11 @@ int main() {
         test_thread_consistency();
         test_discrete_mode_recurrence();
         test_noncubic_valid_run();
+#ifdef _OPENMP
+        test_error_checks(4);
+#endif
+        test_error_checks(1);
+        test_nonfinite_step_is_rejected();
         test_validation();
         std::cout << "All numerical tests passed.\n";
     } catch (const std::exception& error) {

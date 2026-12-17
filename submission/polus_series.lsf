@@ -2,10 +2,10 @@
 set -eo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 source environment.sh
-export POLUS_CONDA_BASE=/polusfs/modules/anaconda/anaconda3-2023.03
 source source/scripts/polus/mpi_env.sh
 : "${SERIES:?}"
 : "${LSB_JOBID:?}"
+case $SERIES in mpi-32|hybrid-8x4) polus_mpi_ucx ;; esac
 printf 'series=%s allocation=%s\n' "$SERIES" "$LSB_MCPU_HOSTS"
 lscpu -e
 awk '/^Cpus_allowed_list:|^Mems_allowed_list:/' /proc/self/status
